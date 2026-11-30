@@ -66,11 +66,11 @@
   }
 
   /* Enlarged text in a narrow window (200% text-only zoom at 320px must not scroll sideways):
-     titles and inline code may break inside a word, wide inline math scrolls inside itself, and the Atlas's
+     titles and inline code may break inside a word (titles with a hyphen, from the page's lang), wide inline math scrolls inside itself, and the Atlas's
      list and filter stay inside the column. These sit in the utilities layer, over the rules
      that keep a title's full stop with its word and .ply-nowrap's own. */
   @media (max-width: 30rem) {
-    :is(.ply-card__title, .ply-title, .ply-paper__title, .ply-post__title, .ply-mast__title, .ply-dated__what, .ply-lost__label), :is(.ply-card__title, .ply-title, .ply-paper__title, .ply-post__title, .ply-mast__title) .ply-nowrap { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+    :is(.ply-card__title, .ply-title, .ply-paper__title, .ply-post__title, .ply-mast__title, .ply-dated__what, .ply-lost__label), :is(.ply-card__title, .ply-title, .ply-paper__title, .ply-post__title, .ply-mast__title) .ply-nowrap { white-space: normal; overflow-wrap: anywhere; hyphens: auto; min-width: 0; }
     .ply-prose :not(pre) > code { overflow-wrap: anywhere; }
     p .ply-math:not(.ply-math--display) { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: bottom; }
     .ply-atlas__frame > *, .ply-atlas__stops, .ply-atlas__stop, .ply-atlas__list, .ply-atlas__filter { min-width: 0; max-width: 100%; }
