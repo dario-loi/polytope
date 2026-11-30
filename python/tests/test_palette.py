@@ -8,7 +8,7 @@ HEX = re.compile(r"^#[0-9A-F]{6}$")
 
 
 def test_version():
-    assert dl.__version__ == "0.8.1"
+    assert dl.__version__ == "0.9.0"
 
 
 def test_categorical_shapes():

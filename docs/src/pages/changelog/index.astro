@@ -7,6 +7,27 @@ import ReleaseModel from "../../components/exhibits/ReleaseModel.astro";
   <link slot="head" rel="alternate" type="application/atom+xml" title="Polytope releases" href="https://github.com/dario-loi/polytope/releases.atom" />
   <section class="ply-wall ply-wide" aria-label="Releases">
     <div class="ply-wall__year">
+      <p class="ply-wall__label">0.9</p>
+      <ul class="ply-wall__entries">
+        <li class="ply-pub">
+          <p class="ply-pub__title">0.9.0, bar and line plots</p>
+          <p class="ply-pub__venue">30 November 2026</p>
+          <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">
+            <ul>
+              <li><code>BarPlot</code> and <code>LinePlot</code> draw plots inside the chart frame at build time, with values on the marks and a data table from the same numbers. Bars can be grouped, colored by group, laid on their side, or set in panels; lines take reference lines and end values. See <a href="../components/charts/">Charts</a>.</li>
+              <li>Each of the eight series slots has a texture, a dash, and a marker as well as its color, so series stay apart in grayscale print and in forced colors. Legend entries marked <code>styled</code> draw them.</li>
+              <li>The parts behind the plots are exported for charts of your own: scales, ticks, <code>styleOf</code>, <code>markerPath</code>, <code>PlotDefs</code>, <code>PlotAxis</code>, <code>PlotText</code>, and <code>LegendKey</code>. Labels take a small markup for raised and lowered text and Greek letters.</li>
+              <li><code>polytope_theme.mpl.inline_svg()</code> sets the figure's text in the page's font tokens. Plot text used to fall back to Arial, since the page loads its face as Libre Franklin Variable.</li>
+              <li>On a phone, a vertical swipe across the Atlas scrolls the page and leaves the globe still, and a drag that starts on a pin turns the globe. A tap on a pin still shows that stop.</li>
+              <li>Titles that may break inside a word at 200% text in a narrow window now break with a hyphen where the browser can hyphenate the word.</li>
+              <li><code>.impeccable/design.json</code> lists the dark theme's chart colors and the dark note color in their tonal ramps, so the design checker knows them.</li>
+              <li>To update: <code>npm install @dario-loi/polytope@0.9.0</code>, <code>pip install -U polytope-theme</code>, then <code>npx @dario-loi/polytope</code> for the new DESIGN.md.</li>
+            </ul>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="ply-wall__year">
       <p class="ply-wall__label">0.8</p>
       <ul class="ply-wall__entries">
         <li class="ply-pub">

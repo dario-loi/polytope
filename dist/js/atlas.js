@@ -82,6 +82,8 @@ class PlyAtlas extends HTMLElement {
     this.current = -1;
     this._followed = null;
     this._ptrs = new Map();
+    // Pointers down but not yet dragging: a touch, or a press on a pin, waits until it has moved.
+    this._pending = new Map();
     this._build();
     loadCore().then((c) => {
       this.core = c;
@@ -184,6 +186,13 @@ class PlyAtlas extends HTMLElement {
     for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) map.addEventListener(t, (e) => this._up(e));
     map.addEventListener("wheel", (e) => this._wheel(e), { passive: false });
     map.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) this._zoomBy(2, e.clientX, e.clientY); });
+    // A drag that started on a pin turned the globe, so the pin's click is not a tap.
+    map.addEventListener("click", (e) => {
+      if (!this._dragged) return;
+      this._dragged = false;
+      e.stopPropagation();
+      e.preventDefault();
+    }, true);
     map.addEventListener("keydown", (e) => this._key(e));
 
     const scroll = () => {
@@ -864,16 +873,44 @@ class PlyAtlas extends HTMLElement {
     this._paint();
   }
 
+  // A mouse or pen pressed on the map turns the globe at once. A touch, or a press on a pin,
+  // waits until it has moved 8px: a touch that starts mostly vertical is a page scroll and
+  // leaves the globe still, and a pin pressed and let go without moving is a tap.
   _down(e) {
-    if (!this._live || e.button > 0 || e.target.closest("button")) return;
-    this._halt();
-    this._ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (!this._live || e.button > 0) return;
+    this._dragged = false;
+    const pin = !!e.target.closest("button");
+    const touch = e.pointerType === "touch";
+    if (this._ptrs.size || this._pending.size) {
+      // A second finger: pinch, with every pointer down taking part.
+      for (const [id, p] of this._pending) this._engage(id, p.x, p.y);
+      this._pending.clear();
+      this._engage(e.pointerId, e.clientX, e.clientY);
+      return;
+    }
+    if (!pin && !touch) { this._engage(e.pointerId, e.clientX, e.clientY); return; }
+    this._pending.set(e.pointerId, { x: e.clientX, y: e.clientY, touch, pin });
+  }
+
+  _engage(id, x, y) {
+    if (!this._ptrs.size) this._halt();
+    this._ptrs.set(id, [x, y]);
     // A pointer the browser did not start, such as a synthetic one, cannot be captured.
-    try { this.map.setPointerCapture(e.pointerId); } catch {}
+    try { this.map.setPointerCapture(id); } catch {}
     this.map.setAttribute("data-dragging", "");
   }
 
   _move(e) {
+    const wait = this._pending.get(e.pointerId);
+    if (wait) {
+      const dx = e.clientX - wait.x, dy = e.clientY - wait.y;
+      if (Math.hypot(dx, dy) < 8) return;
+      this._pending.delete(e.pointerId);
+      if (wait.touch && Math.abs(dx) < Math.abs(dy)) return;
+      if (wait.pin) this._dragged = true;
+      // From where the pointer went down, so the globe keeps up with the finger.
+      this._engage(e.pointerId, wait.x, wait.y);
+    }
     const last = this._ptrs.get(e.pointerId);
     if (!last) return;
     const pts = [...this._ptrs.values()];
@@ -895,7 +932,8 @@ class PlyAtlas extends HTMLElement {
   }
 
   _up(e) {
-    this._ptrs.delete(e.pointerId);
+    this._pending.delete(e.pointerId);
+    if (!this._ptrs.delete(e.pointerId)) return;
     if (!this._ptrs.size) { this.map.removeAttribute("data-dragging"); this._level(); }
   }
 
