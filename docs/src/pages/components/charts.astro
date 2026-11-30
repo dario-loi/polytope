@@ -46,10 +46,10 @@ const plot = `<div class="ply-plot" style="--ply-plot-max: 28rem">
            { title: "Macro F_1", values: [[80, 71], [66, 58]] }]}
   domain={[0, 100]} format={(v) => \`\${v}%\`} source="Synthetic data." />`} />
 
-  <p>One series can set one bar apart with <code>highlight</code>, the result the text is about, in tomato. <code>valueLabel</code> says what the axis measures and which way is better.</p>
+  <p>One series can set one bar apart with <code>highlight</code>, the result the text is about, in tomato. <code>highlightLabel</code> and <code>restLabel</code> name the two kinds of bar in the legend. <code>valueLabel</code> says what the axis measures and which way is better.</p>
   <BarPlot title="Removing the warm start costs the most" alt="The full model scores 12.4. Without the warm start the error rises to 21.0, the largest of the four changes."
     categories={["full\nmodel", "w/o warm\nstart", "w/o L_{reg}", "\\lambda = 0"]} series={[{ label: "Error", values: [12.4, 21.0, 14.1, 13.2] }]} highlight={1}
-    values={true} valueLabel="Error, lower is better" valueFormat={(v) => v.toFixed(1)} width={520} />
+    highlightLabel="Largest cost" restLabel="Other changes" values={true} valueLabel="Error, lower is better" valueFormat={(v) => v.toFixed(1)} width={520} />
 
   <p><code>horizontal</code> lays the bars on their side for long names. <code>groups</code> colors each bar by the group its category belongs to.</p>
   <BarPlot title="Most entries came in the graph track" alt="The graph track drew 37 entries. The four higher-order domains drew 6 to 10 each."
@@ -61,6 +61,8 @@ const plot = `<div class="ply-plot" style="--ply-plot-max: 28rem">
     ["panels", "{ title, values[series][category] }, small multiples on one axis"],
     ["groups, group", "Color by a group of categories instead of by series"],
     ["highlight", "A category set apart in its own slot", "slot 1"],
+    ["highlightLabel, restLabel", "Legend names for the highlighted bar and the rest, shown when both are set"],
+    ["legend", "{ label, slot? }[], replaces the computed legend"],
     ["emphasis", "A series whose value labels are bold"],
     ["horizontal", "Bars on their side, names at the left", "false"],
     ["domain, ticks, format", "Value axis range, tick values, tick label format", "0 to a round maximum"],

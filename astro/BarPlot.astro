@@ -38,6 +38,11 @@ interface Props {
   highlight?: number;
   /** Slot for the highlighted bar. Default 1. */
   highlightSlot?: number;
+  /** Names for the highlight legend: the highlighted bar and the rest. Both are needed for the legend to show. */
+  highlightLabel?: string;
+  restLabel?: string;
+  /** Replaces the computed legend. Keys draw the bar mark in each slot. */
+  legend?: { label: string; slot?: number }[];
   /** A series whose value labels are bold: the one the text is about. */
   emphasis?: number;
   horizontal?: boolean;
@@ -128,7 +133,15 @@ const layout = panels.map((pn, pi) => {
   return { pn, x0, x1, v, b, bars };
 });
 
-const legend = groups
+const restSlot = slotOf(series[0]?.slot ?? (highlightSlot === 1 ? 2 : 1), 0);
+const legend = p.legend
+  ? p.legend.map((k, i) => ({ label: k.label, slot: slotOf(k.slot, i), shape: "bar" as const, styled: true }))
+  : highlight != null && series.length === 1 && !groups
+  ? (p.highlightLabel && p.restLabel
+    ? [{ label: p.highlightLabel, slot: highlightSlot, shape: "bar" as const, styled: true },
+       { label: p.restLabel, slot: restSlot, shape: "bar" as const, styled: true }]
+    : [])
+  : groups
   ? groups.map((g, i) => ({ label: g.label, slot: slotOf(g.slot, i), shape: "bar" as const, styled: true }))
   : series.length > 1 ? series.map((s, i) => ({ label: s.label, slot: slotOf(s.slot, i), shape: "bar" as const, styled: true })) : [];
 const lineBreaks = (label: string) => parseLabel(label);
