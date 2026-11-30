@@ -286,7 +286,9 @@ def inline_svg(fig: "Figure") -> str:
       ``var(--ply-color-text-muted, ...)``, ``var(--ply-color-rule, ...)`` and
       ``var(--ply-color-bg, ...)``;
     - the eight categorical colors become ``var(--ply-viz-1, ...)`` to ``var(--ply-viz-8, ...)``,
-      which the stylesheet sets for each theme. The original light value is the fallback.
+      which the stylesheet sets for each theme. The original light value is the fallback;
+    - the text and mono families become ``var(--ply-font-text, ...)`` and
+      ``var(--ply-font-mono, ...)``, so labels use the faces the page loads. Math fonts stay.
 
     Text is kept as text (``svg.fonttype: none``), for readers and crawlers, and the figure
     is saved with a transparent background. The output is repeatable: the same figure gives
@@ -313,11 +315,35 @@ def inline_svg(fig: "Figure") -> str:
         fig.savefig(buf, format="svg", transparent=True, metadata={"Date": None})
     svg = buf.getvalue()
     # matplotlib writes colors as #rrggbb in style declarations; swap each whole token.
-    return re.sub(
+    svg = re.sub(
         r"#[0-9a-fA-F]{6}\b",
         lambda m: swaps.get(m.group(0).lower(), m.group(0)),
         svg,
     )
+    return _page_fonts(svg)
+
+
+# The page loads its text face as "Libre Franklin Variable", so a figure that names
+# "Libre Franklin" (or the DejaVu fallback matplotlib drew with) would fall back to Arial.
+_TEXT_STACK = "var(--ply-font-text, 'Libre Franklin Variable', 'Libre Franklin', Arial, sans-serif)"
+_MONO_STACK = "var(--ply-font-mono, 'JetBrains Mono Variable', 'JetBrains Mono', monospace)"
+
+
+def _page_fonts(svg: str) -> str:
+    """Point the figure's text and mono families at the page's font tokens; math fonts stay."""
+    rc = _matplotlib.rcParams
+    text = {f.lower() for f in [*rc["font.sans-serif"], "DejaVu Sans", "sans-serif"]}
+    mono = {f.lower() for f in [*rc["font.monospace"], "DejaVu Sans Mono", "monospace"]}
+
+    def swap(m: "re.Match[str]") -> str:
+        first = m.group(1).split(",")[0].strip().strip("'\"").lower()
+        if first in mono:
+            return f"font-family: {_MONO_STACK}"
+        if first in text:
+            return f"font-family: {_TEXT_STACK}"
+        return m.group(0)
+
+    return re.sub(r"font-family:\s*([^;\"]+)", swap, svg)
 
 
 def save_inline_svg(fig: "Figure", path: str | Path) -> Path:

@@ -135,3 +135,15 @@ def test_inline_svg_follows_the_page_theme(tmp_path):
     assert "#141414" not in svg.lower()
     out = mpl.save_inline_svg(fig, tmp_path / "plot.svg")
     assert out.read_text(encoding="utf-8") == svg
+
+
+def test_inline_svg_uses_the_page_fonts():
+    dl.use("light")
+    fig, ax = plt.subplots()
+    ax.plot([0, 1], [0, 1])
+    ax.set_xlabel("Epoch")
+    ax.set_title("$\\alpha$ rises")
+    svg = mpl.inline_svg(fig)
+    assert "var(--ply-font-text" in svg
+    assert "font-family: 'Libre Franklin'" not in svg
+    assert "font-family: DejaVu Sans;" not in svg
