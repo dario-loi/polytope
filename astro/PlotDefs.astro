@@ -1,0 +1,40 @@
+---
+// The slot textures as SVG patterns, for marks of your own: put one PlotDefs inside the <svg>, then
+// fill a shape with the slot's color and lay a second copy on top filled with url(#<id>-tex-<slot>).
+//   <PlotDefs id="fig" slots={[1, 2]} />
+//   <rect class="ply-plot__bar" style="--c: var(--ply-viz-1)" ... />
+//   <rect class="ply-plot__tex-fill" fill="url(#fig-tex-1)" ... />
+// The texture lines are drawn in the ground color (--ply-plot-ground), so they cut into the fill and
+// keep series apart in grayscale print and in forced colors.
+import { SLOTS, styleOf } from "./plot.ts";
+
+interface Props {
+  /** Prefix for the pattern ids: `<id>-tex-<slot>`. Unique on the page. */
+  id: string;
+  /** Slots to define. Default: all eight. */
+  slots?: number[];
+}
+const { id, slots = Array.from({ length: SLOTS }, (_, i) => i + 1) } = Astro.props;
+const lines: Record<string, { size: number; d?: string; dots?: [number, number, number][]; squares?: [number, number, number][] }> = {
+  stripes: { size: 6, d: "M-1,1 L1,-1 M0,6 L6,0 M5,7 L7,5" },
+  "stripes-back": { size: 6, d: "M-1,5 L1,7 M0,0 L6,6 M5,-1 L7,1" },
+  cross: { size: 7, d: "M-1,1 L1,-1 M0,7 L7,0 M6,8 L8,6 M-1,6 L1,8 M0,0 L7,7 M6,-1 L8,1" },
+  rows: { size: 5, d: "M0,2.5 H5" },
+  columns: { size: 5, d: "M2.5,0 V5" },
+  grid: { size: 6, d: "M0,3 H6 M3,0 V6" },
+  dots: { size: 5, dots: [[2.5, 2.5, 1.1]] },
+  checks: { size: 6, squares: [[0, 0, 2.2], [3, 3, 2.2]] },
+};
+---
+<defs>
+  {slots.map((s) => {
+    const t = lines[styleOf(s).texture];
+    return (
+      <pattern id={`${id}-tex-${s}`} width={t.size} height={t.size} patternUnits="userSpaceOnUse">
+        {t.d && <path class="ply-plot__tex-line" d={t.d} />}
+        {t.dots?.map(([cx, cy, r]) => <circle class="ply-plot__tex-dot" cx={cx} cy={cy} r={r} />)}
+        {t.squares?.map(([x, y, w]) => <rect class="ply-plot__tex-dot" x={x} y={y} width={w} height={w} />)}
+      </pattern>
+    );
+  })}
+</defs>

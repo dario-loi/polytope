@@ -1,0 +1,187 @@
+---
+// Bars drawn at build time inside a Chart: vertical or horizontal, one series or grouped, colored by
+// series or by a group of categories, with value labels, small multiples side by side, a texture
+// per slot, and a data table made from the same numbers.
+//   <BarPlot title="Several judges track the benchmarks more closely"
+//     alt="Multi-judge correlation is higher on both benchmarks under both measures."
+//     categories={["MMLU-Pro", "GPQA"]}
+//     series={[{ label: "Multi-judge" }, { label: "Single-judge" }]}
+//     panels={[{ title: "Kendall's \\tau", values: [[0.64, 0.52], [0.45, 0.45]] },
+//              { title: "Spearman's \\rho", values: [[0.78, 0.63], [0.61, 0.59]] }]}
+//     domain={[0, 1]} source="Table 1 of the paper." />
+// Labels (categories, panel titles, groups) take label markup: x^{-1}, L_{blend}, \mu, newlines.
+import Chart from "./Chart.astro";
+import PlotDefs from "./PlotDefs.astro";
+import PlotText from "./PlotText.astro";
+import PlotAxis from "./PlotAxis.astro";
+import { band, format as fmt, linear, niceMax, parseLabel, plainLabel, plotId, slotOf, styleOf, textWidth, ticks as makeTicks } from "./plot.ts";
+
+type Value = number | null;
+interface Props {
+  title: string;
+  subtitle?: string;
+  source?: string;
+  class?: string;
+  /** What the plot shows, for a screen reader: the result, not the axes. */
+  alt: string;
+  /** One label per bar position. */
+  categories: string[];
+  /** Series in slot order. With `panels`, the values live in each panel instead. */
+  series: { label: string; slot?: number; values?: Value[] }[];
+  /** Small multiples side by side, sharing the categories, series, and value axis. values[series][category]. */
+  panels?: { title: string; values: Value[][] }[];
+  /** Color each bar by a group of categories instead of by series (one series). */
+  groups?: { label: string; slot?: number }[];
+  /** The group of each category, as an index into `groups`. */
+  group?: number[];
+  /** A category to set apart in its own slot (one series): the result the text is about. */
+  highlight?: number;
+  /** Slot for the highlighted bar. Default 1. */
+  highlightSlot?: number;
+  /** A series whose value labels are bold: the one the text is about. */
+  emphasis?: number;
+  horizontal?: boolean;
+  domain?: [number, number];
+  ticks?: number[];
+  /** Tick label format. */
+  format?: (v: number) => string;
+  /** Value label and data table format. Default: the tick format. */
+  valueFormat?: (v: number) => string;
+  /** Show values on the bars. Default true. */
+  values?: boolean;
+  /** What the value axis measures, set above it ("FID, lower is better"). */
+  valueLabel?: string;
+  /** What the categories are, set under them. */
+  categoryLabel?: string;
+  /** Width of the drawing in px at full size. */
+  width?: number;
+  /** Height of the plot area in px (bars only). */
+  height?: number;
+  /** Add a data table from the numbers. Default true. A `table` slot replaces it. */
+  table?: boolean;
+}
+const p = Astro.props;
+const {
+  title, subtitle, source, class: className, alt, categories, series, groups, group, highlight, emphasis,
+  horizontal = false, values: showValues = true, valueLabel, categoryLabel, table = true,
+} = p;
+const highlightSlot = p.highlightSlot ?? 1;
+const format = p.format ?? ((v: number) => fmt(v));
+const valueFormat = p.valueFormat ?? format;
+const panels = p.panels ?? [{ title: "", values: series.map((s) => s.values ?? []) }];
+const hasPanelTitles = panels.some((pn) => pn.title);
+const all = panels.flatMap((pn) => pn.values.flat()).filter((v): v is number => v != null);
+const lo = Math.min(0, ...all);
+const domain: [number, number] = p.domain ?? [lo < 0 ? -niceMax(-lo) : 0, niceMax(Math.max(0, ...all) || 1)];
+const tickValues = p.ticks ?? makeTicks(domain[0], domain[1], 5);
+const base = Math.min(Math.max(0, domain[0]), domain[1]);
+
+const FS = 14, LEAD = 1.25;
+const id = plotId("ply-bars");
+const slotFor = (si: number, ci: number) => {
+  if (groups && group) return slotOf(groups[group[ci]]?.slot, group[ci]);
+  if (highlight != null && series.length === 1) return ci === highlight ? highlightSlot : slotOf(series[0].slot ?? (highlightSlot === 1 ? 2 : 1), 0);
+  return slotOf(series[si].slot, si);
+};
+const usedSlots = [...new Set(categories.flatMap((_, ci) => series.map((_, si) => slotFor(si, ci))))];
+const catLines = Math.max(...categories.map((c) => parseLabel(c).length));
+const tickW = Math.max(...tickValues.map((t) => textWidth(format(t), FS)));
+const valW = showValues ? Math.max(...all.map((v) => textWidth(valueFormat(v), FS))) : 0;
+const W = p.width ?? 576;
+const gap = 28;
+
+// Margins: tick labels on the left (vertical) or category labels (horizontal); room above for
+// the value axis label, panel titles, and value labels.
+const top = (valueLabel && !horizontal ? 20 : 0) + (hasPanelTitles ? 24 : 0) + (showValues && !horizontal ? 18 : 8);
+const left = horizontal ? Math.max(...categories.map((c) => textWidth(c, FS))) + 14 : tickW + 12;
+const right = horizontal ? valW + 14 : 6;
+const plotH = p.height ?? (horizontal ? categories.length * 30 : 220);
+const bottom = horizontal
+  ? 26 + (valueLabel ? 20 : 0)
+  : 12 + catLines * FS * LEAD + (categoryLabel ? 22 : 0);
+const H = Math.round(top + plotH + bottom);
+const panelW = (W - left - right - gap * (panels.length - 1)) / panels.length;
+const y0 = top, y1 = top + plotH;
+
+const layout = panels.map((pn, pi) => {
+  const x0 = left + pi * (panelW + gap), x1 = x0 + panelW;
+  const v = horizontal ? linear(domain, [x0, x1]) : linear(domain, [y1, y0]);
+  const b = horizontal ? band(categories.length, [y0, y1], 0.3) : band(categories.length, [x0, x1], 0.26);
+  const n = series.length, inner = n > 1 ? 2 : 0;
+  const bw = (b.width - inner * (n - 1)) / n;
+  const bars = categories.flatMap((cat, ci) => series.map((s, si) => {
+    const val = pn.values[si]?.[ci];
+    if (val == null) return null;
+    const slot = slotFor(si, ci);
+    const along = b.start(ci) + si * (bw + inner);
+    const a = v(base), z = v(val);
+    const rect = horizontal
+      ? { x: Math.min(a, z), y: along, width: Math.max(Math.abs(z - a), 1), height: bw }
+      : { x: along, y: Math.min(a, z), width: bw, height: Math.max(Math.abs(z - a), 1) };
+    const neg = val < base;
+    const label = horizontal
+      ? { x: neg ? z - 5 : z + 5, y: along + bw / 2, anchor: neg ? "end" : "start" }
+      : { x: along + bw / 2, y: neg ? z + FS + 3 : z - 5, anchor: "middle" };
+    const name = [plainLabel(cat), n > 1 || !groups ? s.label : groups?.[group![ci]]?.label, pn.title && plainLabel(pn.title)].filter(Boolean).join(", ");
+    return { slot, rect, label, val, name, strong: (highlight != null && ci === highlight) || emphasis === si };
+  })).filter((x) => x !== null);
+  return { pn, x0, x1, v, b, bars };
+});
+
+const legend = groups
+  ? groups.map((g, i) => ({ label: g.label, slot: slotOf(g.slot, i), shape: "bar" as const, styled: true }))
+  : series.length > 1 ? series.map((s, i) => ({ label: s.label, slot: slotOf(s.slot, i), shape: "bar" as const, styled: true })) : [];
+const lineBreaks = (label: string) => parseLabel(label);
+const columns = panels.flatMap((pn) => series.map((s, si) => ({ head: [pn.title, series.length > 1 || !pn.title ? s.label : ""].filter(Boolean), pn, si })));
+---
+<Chart title={title} subtitle={subtitle} legend={legend} source={source} class={className}>
+  <svg class="ply-plot-svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={`--w: ${W}px`} role="img" aria-label={alt}>
+    <PlotDefs id={id} slots={usedSlots} />
+    {valueLabel && !horizontal && <PlotText class="ply-axis-text" x={0} y={FS} label={valueLabel} />}
+    {categoryLabel && horizontal && <PlotText class="ply-axis-text" x={0} y={FS} label={categoryLabel} />}
+    {layout.map(({ pn, x0, x1, v, b, bars }, pi) => (
+      <g class="ply-plot__panel">
+        {pn.title && <PlotText class="ply-plot__panel-title" x={x0} y={top - (showValues && !horizontal ? 18 : 8) - 8} label={pn.title} />}
+        {horizontal
+          ? <PlotAxis side="bottom" scale={v} ticks={tickValues} at={y1 + 18} from={y0} to={y1} format={format} />
+          : <PlotAxis side="left" scale={v} ticks={tickValues} at={x0 - 10} from={x0} to={x1} format={format} labels={pi === 0} />}
+        {bars.map((m) => (
+          <g style={`--c: ${styleOf(m.slot).color}`}>
+            <title>{m.name}: {valueFormat(m.val)}</title>
+            <rect class="ply-plot__bar" {...m.rect} />
+            <rect class="ply-plot__tex-fill" {...m.rect} fill={`url(#${id}-tex-${m.slot})`} />
+          </g>
+        ))}
+        {horizontal
+          ? <line class="ply-baseline" x1={v(base)} x2={v(base)} y1={y0} y2={y1} />
+          : <line class="ply-baseline" x1={x0} x2={x1} y1={v(base)} y2={v(base)} />}
+        {showValues && bars.map((m) => (
+          <text class:list={["ply-plot__value", m.strong && "ply-plot__value--strong"]} x={m.label.x} y={m.label.y} dy={horizontal ? "0.35em" : undefined} text-anchor={m.label.anchor}>{valueFormat(m.val)}</text>
+        ))}
+        {(!horizontal || pi === 0) && categories.map((c, ci) => horizontal
+          ? <PlotText class="ply-plot__category" x={x0 - 12} y={b.center(ci)} label={c} anchor="end" align="middle" />
+          : <PlotText class="ply-plot__category" x={b.center(ci)} y={y1 + FS + 8} label={c} anchor="middle" />)}
+      </g>
+    ))}
+    {categoryLabel && !horizontal && <PlotText class="ply-axis-text" x={left + (W - left - right) / 2} y={H - 6} label={categoryLabel} anchor="middle" />}
+    {valueLabel && horizontal && <PlotText class="ply-axis-text" x={left} y={H - 6} label={valueLabel} />}
+  </svg>
+  {Astro.slots.has("table") ? <slot name="table" slot="table" /> : table && (
+    <div class="ply-table-wrap" slot="table">
+      <table class="ply-table">
+        <thead><tr>
+          <th scope="col">{categoryLabel ?? ""}</th>
+          {groups && <th scope="col">Group</th>}
+          {columns.map((c) => <th scope="col" class="ply-num">{c.head.map((h, k) => <Fragment>{k > 0 && ", "}{lineBreaks(h).flat().map((s) => s.shift === "sup" ? <sup>{s.text}</sup> : s.shift === "sub" ? <sub>{s.text}</sub> : s.text)}</Fragment>)}</th>)}
+        </tr></thead>
+        <tbody>{categories.map((c, ci) => (
+          <tr>
+            <th scope="row">{lineBreaks(c).map((segs, li) => <Fragment>{li > 0 && " "}{segs.map((s) => s.shift === "sup" ? <sup>{s.text}</sup> : s.shift === "sub" ? <sub>{s.text}</sub> : s.text)}</Fragment>)}</th>
+            {groups && <td>{groups[group![ci]]?.label}</td>}
+            {columns.map((col) => { const val = col.pn.values[col.si]?.[ci]; return <td class="ply-num">{val == null ? "" : valueFormat(val)}</td>; })}
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  )}
+</Chart>

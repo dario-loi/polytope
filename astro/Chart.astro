@@ -1,9 +1,11 @@
 ---
 // Frame for a chart: title, optional subtitle, legend, plot slot, source line, and a data table toggle.
+// A legend entry marked `styled` draws the slot's real mark (texture, dash, marker) with LegendKey.
+import LegendKey from "./LegendKey.astro";
 interface Props {
   title: string;
   subtitle?: string;
-  legend?: { label: string; slot?: number; shape?: "dot" | "line" | "bar" }[];
+  legend?: { label: string; slot?: number; shape?: "dot" | "line" | "bar"; styled?: boolean }[];
   source?: string;
   class?: string;
 }
@@ -17,7 +19,9 @@ const { title, subtitle, legend = [], source, class: className } = Astro.props;
   {legend.length > 1 && (
     <ul class="ply-legend" aria-label="Legend">
       {legend.map((l, i) => (
-        <li><span class:list={["ply-legend__key", l.shape && l.shape !== "dot" && `ply-legend__key--${l.shape}`]} style={`--c: var(--ply-viz-${l.slot ?? i + 1})`} aria-hidden="true"></span>{l.label}</li>
+        <li>{l.styled
+          ? <LegendKey slot={l.slot ?? i + 1} shape={l.shape} />
+          : <span class:list={["ply-legend__key", l.shape && l.shape !== "dot" && `ply-legend__key--${l.shape}`]} style={`--c: var(--ply-viz-${l.slot ?? i + 1})`} aria-hidden="true"></span>}{l.label}</li>
       ))}
     </ul>
   )}

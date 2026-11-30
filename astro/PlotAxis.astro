@@ -1,0 +1,32 @@
+---
+// An axis of tick labels with hairline gridlines across the plot, for charts of your own. The
+// baseline is a separate <line class="ply-baseline">, drawn where zero (or the floor) is.
+//   <PlotAxis side="left" scale={y} ticks={[0, 0.5, 1]} at={40} from={40} to={600} />
+//   <PlotAxis side="bottom" scale={x} ticks={logTicks(1, 20)} at={260} from={20} to={260} format={formatPower} />
+// `at` is where the labels sit (an x for "left", a y for "bottom"); `from` and `to` span the
+// gridlines along the other direction. Labels take label markup, so a power reads 10^{-4}.
+import type { Scale } from "./plot.ts";
+import { format as fmt } from "./plot.ts";
+import PlotText from "./PlotText.astro";
+
+interface Props {
+  side: "left" | "bottom";
+  scale: Scale;
+  ticks: number[];
+  at: number;
+  from: number;
+  to: number;
+  format?: (v: number) => string;
+  grid?: boolean;
+  labels?: boolean;
+}
+const { side, scale, ticks, at, from, to, format = (v: number) => fmt(v), grid = true, labels = true } = Astro.props;
+---
+<g class="ply-plot__axis">
+  {grid && ticks.map((t) => side === "left"
+    ? <line class="ply-grid-line" x1={from} x2={to} y1={scale(t)} y2={scale(t)} />
+    : <line class="ply-grid-line" y1={from} y2={to} x1={scale(t)} x2={scale(t)} />)}
+  {labels && ticks.map((t) => side === "left"
+    ? <PlotText class="ply-axis-text" x={at} y={scale(t)} label={format(t)} anchor="end" align="middle" />
+    : <PlotText class="ply-axis-text" x={scale(t)} y={at} label={format(t)} anchor="middle" />)}
+</g>

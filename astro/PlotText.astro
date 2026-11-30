@@ -1,0 +1,45 @@
+---
+// A plot label from label markup (see parseLabel in plot.ts): `CLIP^{-1}`, `L_{blend}`, `\mu+3\sigma`,
+// and newlines for more lines. Lines run down from `y`; `middle` centers the block on `y` instead.
+//   <PlotText x={40} y={120} label="v.\nw/o F.O. & L_{blend}" anchor="middle" />
+import { parseLabel } from "./plot.ts";
+
+interface Props {
+  x: number;
+  y: number;
+  label: string;
+  anchor?: "start" | "middle" | "end";
+  /** Where `y` sits: the first line's baseline ("top"), or the middle of the block ("middle"). */
+  align?: "top" | "middle";
+  class?: string;
+  /** Line height in em. */
+  leading?: number;
+}
+const { x, y, label, anchor = "start", align = "top", class: className, leading = 1.25 } = Astro.props;
+const lines = parseLabel(label);
+// A raised run sits 0.42em of its own (0.72em) size up, a lowered one 0.25em down; the next run comes back.
+const UP = 0.42 * 0.72, DOWN = 0.25 * 0.72;
+const first = align === "middle" ? 0.35 - ((lines.length - 1) * leading) / 2 : 0;
+const rows = lines.map((segs, li) => {
+  let offset = 0; // current shift in em of the label's size, positive is down
+  const runs = segs.map((s) => {
+    const target = s.shift === "sup" ? -UP : s.shift === "sub" ? DOWN : 0;
+    const dy = target - offset;
+    offset = target;
+    // dy on a small run is in its own em, so scale it back to the label's size.
+    const em = s.shift ? dy / 0.72 : dy;
+    return { text: s.text, small: !!s.shift, dy: Math.abs(em) < 1e-6 ? undefined : `${+em.toFixed(3)}em` };
+  });
+  return { runs, end: offset };
+});
+let carry = 0;
+---
+<text x={x} y={y} text-anchor={anchor} class={className}>{rows.map((row, li) => {
+  const dy = (li === 0 ? first : leading) - carry;
+  carry = row.end;
+  return (
+    <tspan x={x} dy={dy ? `${+dy.toFixed(3)}em` : undefined}>{row.runs.map((r) => r.small
+      ? <tspan dy={r.dy} font-size="72%">{r.text}</tspan>
+      : <tspan dy={r.dy}>{r.text}</tspan>)}</tspan>
+  );
+})}</text>

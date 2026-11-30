@@ -30,6 +30,16 @@
     /* Models, swatches, and legend keys keep their own colors: the color is the content. */
     .ply-machine, .ply-complex, .ply-atlas__map, .ply-swatch, .ply-legend__key { forced-color-adjust: none; }
     .ply-loading { forced-color-adjust: none; color: CanvasText; --ply-loading-color: CanvasText; }
+    /* Plots keep their shapes in system colors: textures, dashes, and markers name the series. */
+    .ply-plot-svg { forced-color-adjust: none; --ply-plot-ground: Canvas; }
+    .ply-plot-svg .ply-plot__bar { fill: Canvas; stroke: CanvasText; stroke-width: 1; }
+    .ply-plot-svg .ply-plot__tex-line { stroke: CanvasText; }
+    .ply-plot-svg .ply-plot__tex-dot { fill: CanvasText; }
+    .ply-plot-svg .ply-plot__line { stroke: CanvasText; }
+    .ply-plot-svg .ply-plot__marker { fill: CanvasText; stroke: Canvas; }
+    .ply-plot-svg text { fill: CanvasText; }
+    .ply-plot-svg .ply-grid-line { stroke: GrayText; }
+    .ply-plot-svg :is(.ply-baseline, .ply-plot__ref) { stroke: CanvasText; }
     .ply-texture { forced-color-adjust: none; color: CanvasText; }
   }
 

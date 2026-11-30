@@ -1,0 +1,54 @@
+---
+// A chart of your own from the plot parts: textured regions in a plane, with a log axis beside it.
+// Synthetic example data.
+import Chart from "@dario-loi/polytope/astro/Chart.astro";
+import PlotAxis from "@dario-loi/polytope/astro/PlotAxis.astro";
+import PlotDefs from "@dario-loi/polytope/astro/PlotDefs.astro";
+import PlotText from "@dario-loi/polytope/astro/PlotText.astro";
+import { formatPower, linear, log, logTicks, plotId, styleOf } from "@dario-loi/polytope/astro/plot.ts";
+
+const id = plotId("parts");
+const W = 576, H = 300;
+// Left: regions in a plane. Right: two bands between power laws on log axes.
+const ax = linear([0, 1], [52, 268]), ay = linear([0, 6], [250, 30]);
+const regions = [[0, 0.1, 1, 2.5], [0.4, 0.6, 1, 2.5], [0.9, 1, 1, 2.5], [0, 0.1, 4, 5], [0.4, 0.6, 4, 5], [0.9, 1, 4, 5]];
+const bx = log([1, 20], [340, 566]), by = log([1e-6, 1], [250, 30]);
+const ks = Array.from({ length: 40 }, (_, i) => 1 * 20 ** (i / 39));
+const bandPath = (g0: number, g1: number) => {
+  const upper = ks.map((k) => `${bx(k).toFixed(1)},${by(Math.max(k ** -g0, 1e-6)).toFixed(1)}`);
+  const lower = ks.map((k) => `${bx(k).toFixed(1)},${by(Math.max(k ** -g1, 1e-6)).toFixed(1)}`).reverse();
+  return `M${upper.join(" L")} L${lower.join(" L")} Z`;
+};
+const bands = [{ slot: 1, d: bandPath(1.5, 2) }, { slot: 2, d: bandPath(4, 5) }];
+const cell = styleOf(3);
+---
+<Chart title="Sampled regions and the degree tails they produce" subtitle="Synthetic example data"
+  legend={[{ label: "Heavy tail", slot: 1, shape: "bar", styled: true }, { label: "Light tail", slot: 2, shape: "bar", styled: true }, { label: "Sampled cell", slot: 3, shape: "bar", styled: true }]}>
+  <svg class="ply-plot-svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={`--w: ${W}px`} role="img" aria-label="Six rectangles at low, middle, and high homophily, each at two degree ranges. Beside them, two bands: the heavy tail falls slowly with degree, the light tail falls fast.">
+    <PlotDefs id={id} slots={[1, 2, 3]} />
+    <PlotText class="ply-plot__panel-title" x={52} y={14} label="Regions" />
+    <PlotAxis side="left" scale={ay} ticks={[0, 2, 4, 6]} at={42} from={52} to={268} grid={false} />
+    <PlotAxis side="left" scale={ay} ticks={[2, 4]} at={42} from={52} to={268} labels={false} />
+    <PlotAxis side="bottom" scale={ax} ticks={[0, 0.5, 1]} at={270} from={30} to={250} grid={false} />
+    {regions.map(([x0, x1, y0, y1]) => (
+      <g style={`--c: ${cell.color}`}>
+        <rect class="ply-plot__bar" x={ax(x0)} y={ay(y1)} width={ax(x1) - ax(x0)} height={ay(y0) - ay(y1)} />
+        <rect class="ply-plot__tex-fill" x={ax(x0)} y={ay(y1)} width={ax(x1) - ax(x0)} height={ay(y0) - ay(y1)} fill={`url(#${id}-tex-3)`} />
+      </g>
+    ))}
+    <line class="ply-baseline" x1={52} x2={268} y1={250} y2={250} />
+    <PlotText class="ply-axis-text" x={160} y={294} label="Homophily" anchor="middle" />
+    <PlotText class="ply-plot__panel-title" x={340} y={14} label="Tails, k^{-\gamma}" />
+    <PlotAxis side="left" scale={by} ticks={[1e-6, 1e-4, 1e-2, 1]} at={330} from={340} to={566} format={formatPower} grid={false} />
+    <PlotAxis side="left" scale={by} ticks={[1e-4, 1e-2]} at={330} from={340} to={566} labels={false} />
+    <PlotAxis side="bottom" scale={bx} ticks={[1, 2, 5, 10, 20]} at={270} from={30} to={250} grid={false} />
+    {bands.map((b) => (
+      <g style={`--c: ${styleOf(b.slot).color}`}>
+        <path class="ply-plot__bar" d={b.d} />
+        <path class="ply-plot__tex-fill" d={b.d} fill={`url(#${id}-tex-${b.slot})`} />
+      </g>
+    ))}
+    <line class="ply-baseline" x1={340} x2={566} y1={250} y2={250} />
+    <PlotText class="ply-axis-text" x={453} y={294} label="Degree k" anchor="middle" />
+  </svg>
+</Chart>

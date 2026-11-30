@@ -44,6 +44,30 @@
   .ply-tooltip { position: absolute; pointer-events: none; z-index: 60; background: var(--ply-color-panel); color: var(--ply-color-panel-text); padding: var(--ply-space-2) var(--ply-space-3); font-size: var(--ply-size-xs); line-height: var(--ply-leading-normal); font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 0.2); outline: 1px solid var(--ply-color-panel-rule); outline-offset: -1px; }
   .ply-tooltip b { font-weight: var(--ply-weight-bold); }
 
+  /* Plots drawn by BarPlot, LinePlot, or by hand from the plot parts. A mark sets --c to its
+     slot's color; textures, dashes, and markers keep series apart without color. The drawing
+     shows at its own width at most (--w) and shrinks with the column down to the chart's
+     32rem phone width, where it scrolls. */
+  .ply-plot-svg { --ply-plot-ground: var(--ply-color-bg); display: block; width: 100%; max-width: var(--w, 100%); height: auto; }
+  /* Inside a chart the plot sits on the chart surface, so textures and halos cut in that color. */
+  .ply-chart__plot .ply-plot-svg { --ply-plot-ground: var(--ply-viz-surface); }
+  .ply-chart .ply-plot-svg { font-size: var(--ply-size-sm); }
+  .ply-chart .ply-plot-svg .ply-axis-text { font-size: var(--ply-size-xs); }
+  .ply-chart--margin .ply-plot-svg { max-width: 100%; }
+  .ply-plot__bar { fill: var(--c, var(--ply-viz-1)); }
+  .ply-plot__tex-line { fill: none; stroke: var(--ply-plot-ground); stroke-width: 1.4; }
+  .ply-plot__tex-dot { fill: var(--ply-plot-ground); }
+  .ply-plot__line { fill: none; stroke: var(--c, var(--ply-viz-1)); stroke-width: 2.25; stroke-linejoin: round; }
+  .ply-plot__marker { fill: var(--c, var(--ply-viz-1)); stroke: var(--ply-plot-ground); stroke-width: 1.5; paint-order: stroke; }
+  .ply-plot__ref { stroke: var(--ply-color-text-muted); stroke-width: 1; stroke-dasharray: 2 3; }
+  .ply-chart .ply-plot__ref-label { fill: var(--ply-color-text-muted); font-size: var(--ply-size-xs); }
+  .ply-chart .ply-plot__value { fill: var(--ply-color-text); font-weight: var(--ply-weight-medium); }
+  .ply-chart .ply-plot__value--strong { font-weight: var(--ply-weight-bold); }
+  .ply-chart .ply-plot__end-name { font-weight: var(--ply-weight-semibold); }
+  .ply-chart .ply-plot__category { fill: var(--ply-color-text); }
+  .ply-chart .ply-plot__panel-title { fill: var(--ply-color-text); font-weight: var(--ply-weight-bold); font-size: var(--ply-size-sm); }
+  .ply-legend__key--mark { width: auto; height: auto; border-radius: 0; background: none; overflow: visible; }
+
   /* Texture fill for print, forced colors, and color vision deficiency. */
   /* impeccable-disable-next-line repeating-stripes-gradient: chart texture fill for print, forced colors, and color vision deficiency */
   .ply-texture { background-image: repeating-linear-gradient(45deg, currentColor 0 1.5px, transparent 1.5px 6px); }

@@ -1,0 +1,34 @@
+---
+// A legend key that draws the series' real mark: a bar swatch with the slot's texture, a line with
+// the slot's dash and marker, or the slot's marker alone. Chart uses it for legend entries marked
+// `styled`; use it in a legend of your own.
+//   <LegendKey slot={2} shape="line" />
+import { markerPath, plotId, styleOf } from "./plot.ts";
+import PlotDefs from "./PlotDefs.astro";
+
+interface Props {
+  slot: number;
+  shape?: "dot" | "line" | "bar";
+}
+const { slot, shape = "dot" } = Astro.props;
+const st = styleOf(slot);
+const id = plotId("ply-key");
+const w = shape === "line" ? 30 : shape === "bar" ? 18 : 14;
+const h = shape === "bar" ? 12 : 14;
+---
+<svg class="ply-legend__key ply-legend__key--mark ply-plot-svg" width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={`--c: ${st.color}`} aria-hidden="true" focusable="false">
+  {shape === "bar" && (
+    <Fragment>
+      <PlotDefs id={id} slots={[slot]} />
+      <rect class="ply-plot__bar" x="0" y="0" width={w} height={h} />
+      <rect class="ply-plot__tex-fill" x="0" y="0" width={w} height={h} fill={`url(#${id}-tex-${slot})`} />
+    </Fragment>
+  )}
+  {shape === "line" && (
+    <Fragment>
+      <line class="ply-plot__line" x1="1" x2={w - 1} y1={h / 2} y2={h / 2} stroke-dasharray={st.dash || undefined} stroke-linecap={st.cap} />
+      <path class="ply-plot__marker" d={markerPath(st.marker, w / 2, h / 2, 4)} />
+    </Fragment>
+  )}
+  {shape === "dot" && <path class="ply-plot__marker" d={markerPath(st.marker, w / 2, h / 2, 4.5)} />}
+</svg>

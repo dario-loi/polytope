@@ -1,0 +1,142 @@
+---
+// Lines drawn at build time inside a Chart: each series in its slot's color, dash, and marker, with
+// a ground-colored halo on the markers, optional reference lines, each line's name and last value at
+// its end, spread apart when they meet, and a data table made from the same numbers.
+//   <LinePlot title="The implicit operator is fastest at small stalks"
+//     alt="General maps speed up 4.87 times at d = 2, falling to 1.71 at d = 8."
+//     x={[2, 4, 8]} xLabels={["d = 2", "d = 4", "d = 8"]} xLabel="Stalk dimension"
+//     series={[{ label: "Diagonal", values: [1.38, 1.34, 1.31] }, { label: "Bundle", values: [2.11, 1.74, 1.73] },
+//              { label: "General", values: [4.87, 2.94, 1.71] }]}
+//     domain={[0, 5]} format={(v) => `${v}x`} reference={[{ value: 1, label: "no speedup" }]} />
+import Chart from "./Chart.astro";
+import PlotAxis from "./PlotAxis.astro";
+import PlotText from "./PlotText.astro";
+import { format as fmt, linear, log, markerPath, niceMax, parseLabel, plainLabel, slotOf, spread, styleOf, textWidth, ticks as makeTicks } from "./plot.ts";
+
+type Value = number | null;
+interface Props {
+  title: string;
+  subtitle?: string;
+  source?: string;
+  class?: string;
+  /** What the plot shows, for a screen reader: the result, not the axes. */
+  alt: string;
+  /** The x value of each point. */
+  x: number[];
+  /** Labels for the x ticks, in label markup; default: the formatted x values. */
+  xLabels?: string[];
+  /** "linear" (default), "log", or "point" (evenly spaced, in order). */
+  xScale?: "linear" | "log" | "point";
+  /** What x measures, set under the axis. */
+  xLabel?: string;
+  /** What y measures, set above the axis. */
+  valueLabel?: string;
+  series: { label: string; slot?: number; values: Value[] }[];
+  domain?: [number, number];
+  ticks?: number[];
+  /** Tick label format for y. */
+  format?: (v: number) => string;
+  /** End label and data table format. Default: the tick format. */
+  valueFormat?: (v: number) => string;
+  /** Horizontal reference lines, such as a baseline result or a break-even value. */
+  reference?: { value: number; label?: string; at?: "start" | "end"; side?: "above" | "below" }[];
+  /** Write each series' name and last value at the line's end. Default true. */
+  endValues?: boolean;
+  /** Draw the slot markers. Default true. */
+  markers?: boolean;
+  width?: number;
+  /** Height of the plot area in px. */
+  height?: number;
+  table?: boolean;
+}
+const p = Astro.props;
+const { title, subtitle, source, class: className, alt, x, xLabels, xScale = "linear", xLabel, valueLabel, series, reference = [], endValues = true, markers = true, table = true } = p;
+const format = p.format ?? ((v: number) => fmt(v));
+const valueFormat = p.valueFormat ?? format;
+const all = series.flatMap((s) => s.values).filter((v): v is number => v != null);
+const domain: [number, number] = p.domain ?? [Math.min(0, ...all), niceMax(Math.max(...all, ...reference.map((r) => r.value)))];
+const tickValues = p.ticks ?? makeTicks(domain[0], domain[1], 5);
+const FS = 14;
+const W = p.width ?? 576;
+const ends = series.map((s) => {
+  const i = s.values.findLastIndex((v) => v != null);
+  return i < 0 ? null : { i, v: s.values[i] as number };
+});
+const endW = endValues ? Math.max(0, ...ends.map((e, si) => (e ? textWidth(`${series[si].label} ${valueFormat(e.v)}`, FS) * 1.04 : 0))) : 0;
+const left = Math.max(...tickValues.map((t) => textWidth(format(t), FS))) + 12;
+const right = (endValues ? endW + 16 : 0) + 10;
+const top = (valueLabel ? 22 : 0) + 12;
+const plotH = p.height ?? 240;
+const bottom = 12 + FS * 1.25 * Math.max(1, ...(xLabels ?? [""]).map((l) => parseLabel(l).length)) + (xLabel ? 22 : 0);
+const H = Math.round(top + plotH + bottom);
+const x0 = left, x1 = W - right, y0 = top, y1 = top + plotH;
+const pad = 14; // keeps the first and last markers off the axis ends
+const sx = xScale === "point"
+  ? ((v: number) => { const i = x.indexOf(v); return x0 + pad + (i / Math.max(x.length - 1, 1)) * (x1 - x0 - 2 * pad); })
+  : (xScale === "log" ? log : linear)([x[0], x[x.length - 1]], [x0 + pad, x1 - pad]);
+const sy = linear(domain, [y1, y0]);
+const base = Math.min(Math.max(0, domain[0]), domain[1]);
+const lines = series.map((s, si) => {
+  const st = styleOf(slotOf(s.slot, si));
+  const pts = s.values.map((v, i) => (v == null ? null : { x: sx(x[i]), y: sy(v), v, xi: i }));
+  let d = "", pen = false;
+  for (const pt of pts) {
+    if (!pt) { pen = false; continue; }
+    d += `${pen ? "L" : "M"}${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+    pen = true;
+  }
+  return { s, st, pts: pts.filter((q) => q !== null), d };
+});
+const endY = spread(ends.map((e) => (e ? sy(e.v) : 0)), FS + 3);
+const legend = series.map((s, i) => ({ label: s.label, slot: slotOf(s.slot, i), shape: "line" as const, styled: true }));
+const tickText = (i: number) => xLabels?.[i] ?? fmt(x[i]);
+const cells = (label: string) => parseLabel(label).map((segs, li) => ({ li, segs }));
+---
+<Chart title={title} subtitle={subtitle} legend={legend} source={source} class={className}>
+  <svg class="ply-plot-svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={`--w: ${W}px`} role="img" aria-label={alt}>
+    {valueLabel && <PlotText class="ply-axis-text" x={0} y={FS} label={valueLabel} />}
+    <PlotAxis side="left" scale={sy} ticks={tickValues} at={x0 - 10} from={x0} to={x1} format={format} />
+    {reference.map((r) => {
+      const y = sy(r.value);
+      const atEnd = r.at === "end";
+      return (
+        <g>
+          <line class="ply-plot__ref" x1={x0} x2={x1} y1={y} y2={y} />
+          {r.label && <PlotText class="ply-plot__ref-label" x={atEnd ? x1 : x0 + 4} y={r.side === "above" ? y - 5 : y + FS + 2} label={r.label} anchor={atEnd ? "end" : "start"} />}
+        </g>
+      );
+    })}
+    <line class="ply-baseline" x1={x0} x2={x1} y1={sy(base)} y2={sy(base)} />
+    {lines.map(({ st, d }) => (
+      <path class="ply-plot__line" d={d} style={`--c: ${st.color}`} stroke-dasharray={st.dash || undefined} stroke-linecap={st.cap} />
+    ))}
+    {markers && lines.map(({ s, st, pts }) => (
+      <g style={`--c: ${st.color}`}>
+        {pts.map((pt) => (
+          <path class="ply-plot__marker" d={markerPath(st.marker, pt.x, pt.y, 4.5)}><title>{s.label}, {plainLabel(tickText(pt.xi))}: {valueFormat(pt.v)}</title></path>
+        ))}
+      </g>
+    ))}
+    {endValues && ends.map((e, si) => e && (
+      <text class="ply-plot__value" x={sx(x[e.i]) + 10} y={endY[si]} dy="0.35em"><tspan class="ply-plot__end-name">{series[si].label}</tspan> {valueFormat(e.v)}</text>
+    ))}
+    {x.map((v, i) => <PlotText class="ply-axis-text" x={sx(v)} y={y1 + FS + 8} label={tickText(i)} anchor="middle" />)}
+    {xLabel && <PlotText class="ply-axis-text" x={(x0 + x1) / 2} y={H - 6} label={xLabel} anchor="middle" />}
+  </svg>
+  {Astro.slots.has("table") ? <slot name="table" slot="table" /> : table && (
+    <div class="ply-table-wrap" slot="table">
+      <table class="ply-table">
+        <thead><tr>
+          <th scope="col">{xLabel ? plainLabel(xLabel) : ""}</th>
+          {series.map((s) => <th scope="col" class="ply-num">{s.label}</th>)}
+        </tr></thead>
+        <tbody>{x.map((_, i) => (
+          <tr>
+            <th scope="row">{cells(tickText(i)).map(({ li, segs }) => <Fragment>{li > 0 && " "}{segs.map((s) => s.shift === "sup" ? <sup>{s.text}</sup> : s.shift === "sub" ? <sub>{s.text}</sub> : s.text)}</Fragment>)}</th>
+            {series.map((s) => <td class="ply-num">{s.values[i] == null ? "" : valueFormat(s.values[i] as number)}</td>)}
+          </tr>
+        ))}</tbody>
+      </table>
+    </div>
+  )}
+</Chart>
