@@ -1,4 +1,6 @@
 import re
+import tomllib
+from pathlib import Path
 
 import pytest
 
@@ -8,7 +10,9 @@ HEX = re.compile(r"^#[0-9A-F]{6}$")
 
 
 def test_version():
-    assert dl.__version__ == "0.9.0"
+    # The package version follows pyproject.toml, which the release workflow checks against package.json.
+    pyproject = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text())
+    assert dl.__version__ == pyproject["project"]["version"]
 
 
 def test_categorical_shapes():
