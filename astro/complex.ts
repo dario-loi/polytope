@@ -22,6 +22,10 @@ export function seedOf(text: string): number {
   return h >>> 0 || 1;
 }
 
+/** A coordinate for markup: two decimals, which is finer than a pixel on a 100-unit box, so a
+ *  drawing sent as HTML is about a third of its full-precision size. */
+export const fmt = (v: number): string => String(Math.round(v * 100) / 100);
+
 /** `points` random points on a jittered grid in a 100 by 56 box, from `seed`, joined where closer
  *  than `radius` (a fraction of the box's width, as the Complex slider's). */
 export function complexLayout(seed: number, points: number, radius: number): ComplexLayout {

@@ -10,6 +10,20 @@ import ReleaseModel from "../../components/exhibits/ReleaseModel.astro";
       <p class="ply-wall__label">0.9</p>
       <ul class="ply-wall__entries">
         <li class="ply-pub">
+          <p class="ply-pub__title">0.9.5, mast, footer, cards, and search</p>
+          <p class="ply-pub__venue">1 December 2026</p>
+          <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">
+            <ul>
+              <li>With <code>&lt;Mast side&gt;</code>, the exhibit stacked under the title fills the column up to 48rem. It stopped at 24rem before, which left an empty block beside it between 30rem and 48rem. From 48rem it sits beside the title as before.</li>
+              <li>From 48rem, the year label of a history wall (<code>.ply-wall__label</code>) stays at the top of the viewport while that year's entries scroll past.</li>
+              <li>The "Back to top" link in the site footer is at least 24px tall, and 44px on a touch screen, so it meets WCAG 2.5.8 beside the other footer links.</li>
+              <li>The drawing behind a card's cover image is about 40% smaller in the page's HTML (11 KB where it was 18 to 19 KB) and looks the same. <code>Complex</code> and <code>ComplexStatic</code> write coordinates to two decimals.</li>
+              <li>In the top bar's inline search, the suggestions shown before typing are a toolbar named Suggestions with one tab stop, and the left and right arrow keys, <kbd>Home</kbd>, and <kbd>End</kbd> move along it. <kbd>Esc</kbd> closes the panel and keeps focus in the field, also from a suggestion, and pressing the field opens the panel again. Focus stays in the field when results or a failed load hide the suggestions.</li>
+              <li>To update: <code>npm install @dario-loi/polytope@0.9.5</code>, <code>pip install -U polytope-theme</code>.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="ply-pub">
           <p class="ply-pub__title">0.9.4, sturdier pages</p>
           <p class="ply-pub__venue">1 December 2026</p>
           <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">

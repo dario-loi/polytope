@@ -81,7 +81,7 @@ const space = Object.keys(t).filter((k) => k.startsWith("--ply-space-"));
 </PostHeader>`} />
 
   <h3 id="mast">A mast with its exhibit beside it</h3>
-  <p>A home page puts its exhibit beside the title from 48rem, where <code>Mast</code> waits for 64rem. <code>side</code> sets the exhibit in a column of at most 35rem and 40% of the mast, and stacks it under the title at 24rem or less, on the content edge, below that. The left column runs the exhibit's height, and what is in the mast's <code>after</code> slot closes on the line where the exhibit's caption does, so a list such as <a href={u("/components/navigation/#dated-list")}>DatedList</a> fills the column and leaves no gap under the title.</p>
+  <p>A home page puts its exhibit beside the title from 48rem, where <code>Mast</code> waits for 64rem. <code>side</code> sets the exhibit in a column of at most 35rem and 40% of the mast, and stacks it under the title, filling the column on the content edge, below that. The left column runs the exhibit's height, and what is in the mast's <code>after</code> slot closes on the line where the exhibit's caption does, so a list such as <a href={u("/components/navigation/#dated-list")}>DatedList</a> fills the column and leaves no gap under the title.</p>
   <Code lang="astro" code={`<Mast title="John Doe" lede="PhD student." dense side>
   <div slot="after"><a class="ply-button" href="/cv/">CV</a><DatedList items={latest} /></div>
   <Complex slot="exhibit" seed={7} autoplay="visible" />

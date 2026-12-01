@@ -22,7 +22,8 @@
   .ply-prose .ply-site-footer__links { padding-inline-start: 0; }
   .ply-site-footer__links > li, .ply-prose .ply-site-footer__links > li + li { margin: 0; }
   .ply-site-footer__colophon { padding-block: var(--ply-space-4) var(--ply-space-5); margin: 0; border-top: var(--ply-border-hair) solid var(--ply-color-rule); }
-  .ply-site-footer__top { white-space: nowrap; }
+  /* Standalone, so it is a 24px target (WCAG 2.5.8) where it sits beside the colophon text; under a finger the colophon rule in modes.css makes it 44px. */
+  .ply-site-footer__top { display: inline-flex; align-items: center; min-height: 1.5rem; margin-block: -0.25rem; white-space: nowrap; }
   /* A fine pointer at 48rem and wider scrolls with its wheel, so the link is for phones and for no script. */
   @media (min-width: 48rem) and (pointer: fine) { .ply-site-footer__top { display: none; } }
 

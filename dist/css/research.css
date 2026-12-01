@@ -145,7 +145,12 @@
   .ply-wall__year { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ply-space-3); padding-block: var(--ply-space-5); border-top: var(--ply-border-rule) solid var(--ply-color-rule-strong); }
   .ply-wall__label { font-family: var(--ply-font-display); font-size: var(--ply-size-3xl); line-height: 1; font-variant-numeric: tabular-nums; }
   .ply-wall__entries { list-style: none; padding: 0; display: grid; gap: var(--ply-space-4); }
-  @media (min-width: 48rem) { .ply-wall__year { grid-template-columns: 9rem minmax(0, 1fr); gap: var(--ply-space-6); } }
+  /* From 48rem the label sits in its own column and stays at the top of the viewport while its
+     year's entries scroll past. The top bar scrolls away, so nothing needs clearing. */
+  @media (min-width: 48rem) {
+    .ply-wall__year { grid-template-columns: 9rem minmax(0, 1fr); gap: var(--ply-space-6); }
+    .ply-wall__label { position: sticky; top: var(--ply-space-5); align-self: start; }
+  }
   /* One edge for every wall: from 64rem the label column is as wide as an article's rail, so the
      labels (years, names) start at the page's edge and everything they label starts one column in. */
   @media (min-width: 64rem) { .ply-wall__year { grid-template-columns: var(--ply-layout-toc) minmax(0, 1fr); } }

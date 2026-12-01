@@ -127,8 +127,11 @@ class PlySearch extends HTMLElement {
     });
     this.more?.addEventListener("click", () => { this._render(); this.input.focus(); });
     if (this.inline) {
+      this._roving();
       this.trigger.setAttribute("aria-expanded", "false");
       this.input.addEventListener("focus", () => { this._load(); this._openPanel(); });
+      // After Escape the field keeps focus, so pressing it again opens the panel again.
+      this.input.addEventListener("click", () => this._openPanel());
       this.field.addEventListener("focusout", (e) => {
         if (e.relatedTarget instanceof Node && this.field.contains(e.relatedTarget)) return;
         // Focus leaving with the window (switching tabs) keeps the panel as it was.
@@ -145,6 +148,15 @@ class PlySearch extends HTMLElement {
         this.collapse();
       });
       this.querySelector(".ply-search__dismiss")?.addEventListener("click", () => this.collapse(true));
+      // Escape from a suggestion closes the panel and puts focus back in the field, so it is never lost.
+      this.panel.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        e.preventDefault();
+        // The same as Escape in the field: a bar folded to its icon is put back.
+        if (this.hasAttribute("data-expanded")) { this.collapse(true); return; }
+        this.input.focus({ preventScroll: true });
+        this._closePanel();
+      });
     } else {
       this.trigger.addEventListener("focus", () => this._load(true), { once: true });
       this.dialog.addEventListener("click", (e) => { if (e.target === this.dialog) this.close(); });
@@ -182,6 +194,30 @@ class PlySearch extends HTMLElement {
     this.input.focus();
     this.input.select();
     this._load();
+  }
+
+  // Inline only. The suggestions before the reader types are a toolbar: one tab stop, with Left
+  // and Right (and Home and End) moving along the row, so Tab from the field passes the group in
+  // one press, not nine.
+  _roving() {
+    const links = [...(this.idle?.querySelectorAll("a") ?? [])];
+    if (links.length < 2) return;
+    this.idle.querySelector("ul")?.setAttribute("role", "toolbar");
+    this.idle.querySelector("ul")?.setAttribute("aria-label", this.getAttribute("suggestions-label") || "Suggestions");
+    for (const li of this.idle.querySelectorAll("li")) li.setAttribute("role", "none");
+    const rove = (to) => links.forEach((a) => { a.tabIndex = a === to ? 0 : -1; });
+    rove(links[0]);
+    this.idle.addEventListener("focusin", (e) => { if (links.includes(e.target)) rove(e.target); });
+    this.idle.addEventListener("keydown", (e) => {
+      const i = links.indexOf(e.target);
+      if (i < 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const to = e.key === "ArrowRight" ? links[(i + 1) % links.length]
+        : e.key === "ArrowLeft" ? links[(i - 1 + links.length) % links.length]
+        : e.key === "Home" ? links[0] : e.key === "End" ? links[links.length - 1] : null;
+      if (!to) return;
+      e.preventDefault();
+      to.focus();
+    });
   }
 
   close() {
@@ -459,10 +495,10 @@ class PlySearch extends HTMLElement {
       if (pick) { e.preventDefault(); this._go(pick.querySelector("a").href, pick); }
     } else if (e.key === "Escape") {
       if (this.inline) {
-        // Close the panel and drop focus; a bar folded to its icon is put back.
+        // Close the panel and keep focus in the field; a bar folded to its icon is put back.
         e.preventDefault();
         if (this.hasAttribute("data-expanded")) this.collapse(true);
-        else this.close();
+        else this._closePanel();
         return;
       }
       // Close instead of clearing, so reopening shows the last results.
@@ -497,19 +533,26 @@ class PlySearch extends HTMLElement {
       // empty-state line, so there is always a way on.
       if (this.hint) this.hint.hidden = typed;
       if (this.empty) this.empty.hidden = !(typed && !results);
-      if (this.idle) this.idle.hidden = typed && results;
+      this._hideIdle(typed && results);
       this._sync();
       return;
     }
     this.input.setAttribute("aria-expanded", String(results));
     // With nothing found, the chapter shortcuts come back, so there is always a way on.
-    if (this.idle) this.idle.hidden = typed && results;
+    this._hideIdle(typed && results);
     if (!results && this.more) this.more.hidden = true;
   }
 
   _announce(text) {
     if (this.inline && this.live) this.live.textContent = text;
     else if (this.status) this.status.textContent = text;
+  }
+
+  // Hiding the suggestions while focus is on one would drop focus to the page: bring it back to the field first.
+  _hideIdle(hide) {
+    if (!this.idle) return;
+    if (hide && this.idle.contains(document.activeElement)) this.input.focus({ preventScroll: true });
+    this.idle.hidden = hide;
   }
 
   _status(state) {
@@ -534,7 +577,7 @@ class PlySearch extends HTMLElement {
         }
         this.status.replaceChildren(msg);
       } else this.status.textContent = "Search is not built for this site yet.";
-      if (this.idle) this.idle.hidden = true;
+      this._hideIdle(true);
     } else this.status.textContent = state;
     this._sync();
   }

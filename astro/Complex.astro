@@ -4,13 +4,14 @@
 // autoplay="visible" grows it from bare points on first view; the default draws it finished.
 // With autoplay the server's edges and triangles stay hidden while the script loads (machine.css),
 // and the slider and counts start at 0 to match; without script they do nothing, so they hide.
-import { complexLayout } from "./complex.ts";
+import { complexLayout, fmt } from "./complex.ts";
 interface Props { points?: number; radius?: number; seed?: number; label?: string; controls?: boolean; autoplay?: "visible" | "none"; id?: string; class?: string }
 const { points = 36, radius = 0.16, seed = 7, label = "A random complex", controls = true, autoplay = "none", id = `cx-${seed}-${points}`, class: className } = Astro.props;
 
 // same generator, layout, and dense-drawing budget as css/js/complex.js
 const DENSE = 2000;
-const { pts, edges, tris } = complexLayout(seed, points, radius);
+const { pts: raw, edges, tris } = complexLayout(seed, points, radius);
+const pts = raw.map(([x, y]) => [fmt(x), fmt(y)] as [string, string]);
 const grows = autoplay === "visible";
 const shown = grows ? { radius: 0, edges: 0, triangles: 0 } : { radius, edges: edges.length, triangles: tris.length };
 ---
@@ -18,10 +19,10 @@ const shown = grows ? { radius: 0, edges: 0, triangles: 0 } : { radius, edges: e
   <ply-complex class="ply-complex" id={id} points={points} radius={radius} seed={seed} label={label} autoplay={autoplay} role="img" aria-label={`${label}: ${points} points, ${edges.length} edges, ${tris.length} filled triangles.`}>
     <svg class="ply-complex__static" viewBox="0 0 100 56" aria-hidden="true">
       <g>{tris.length > DENSE
-        ? <path class="ply-complex__tri ply-complex__tri--dense" d={tris.map(([a, b, c]) => `M${pts[a]}L${pts[b]}L${pts[c]}Z`).join("")} />
-        : tris.map(([a, b, c]) => <polygon class="ply-complex__tri" points={`${pts[a]} ${pts[b]} ${pts[c]}`} />)}</g>
+        ? <path class="ply-complex__tri ply-complex__tri--dense" d={tris.map(([a, b, c]) => `M${pts[a].join(',')}L${pts[b].join(',')}L${pts[c].join(',')}Z`).join("")} />
+        : tris.map(([a, b, c]) => <polygon class="ply-complex__tri" points={`${pts[a].join(',')} ${pts[b].join(',')} ${pts[c].join(',')}`} />)}</g>
       <g>{edges.length > DENSE
-        ? <path class="ply-complex__edge" d={edges.map(([a, b]) => `M${pts[a]}L${pts[b]}`).join("")} />
+        ? <path class="ply-complex__edge" d={edges.map(([a, b]) => `M${pts[a].join(',')}L${pts[b].join(',')}`).join("")} />
         : edges.map(([a, b]) => <line class="ply-complex__edge" x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} />)}</g>
       <g>{pts.map(([x, y]) => <circle class="ply-complex__pt" cx={x} cy={y} r="0.9" />)}</g>
     </svg>
