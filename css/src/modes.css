@@ -45,7 +45,7 @@
 
   /* Touch. Fingers need 44px targets; the compact 36px sizes are for mouse and trackpad. */
   @media (pointer: coarse) {
-    .ply-tab, .ply-button--sm, .ply-segmented :is(button, label), .ply-search-trigger, .ply-code__copy { min-height: 2.75rem; }
+    .ply-tab, .ply-button--sm, .ply-segmented :is(button, label), .ply-search-trigger, .ply-code__copy, .ply-section-head__more { min-height: 2.75rem; }
     .ply-button--icon.ply-button--sm, .ply-search-trigger { min-width: 2.75rem; }
     .ply-menu--chapters > summary, .ply-code__copy { min-width: 2.75rem; }
     .ply-sidenav a { padding-block: 0.625rem; }
@@ -54,7 +54,12 @@
     .ply-check { padding-block: 0.625rem; }
     .ply-switch { min-height: 2.75rem; }
     :is(.ply-pub__links, .ply-paper__links, .ply-card__links, .ply-site-footer__links) a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-    :is(.ply-pub__links, .ply-card__links, .ply-site-footer__links) li > a, .ply-atlas__filter button { min-width: 2.75rem; justify-content: center; }
+    .ply-site-footer__links li > a, .ply-atlas__filter button { min-width: 2.75rem; justify-content: center; }
+    /* Links in a line of text keep their start edge on the column; extra width falls at the end. */
+    :is(.ply-card__links, .ply-pub__links, .ply-paper__links) a { min-width: 2.75rem; }
+    .ply-topbar__links .ply-tab { min-width: 2.75rem; justify-content: center; }
+    /* The Atlas link sits in running text, so it grows its target with padding and an opposite margin. */
+    .ply-atlas__go { padding-block: 0.6rem; margin-block: -0.6rem; }
     .ply-wordmark { display: inline-flex; align-items: center; min-height: 2.75rem; }
     .ply-authors__toggle button { min-height: 2.75rem; }
     /* A card's or publication's title runs as text, so it grows its target with padding and an

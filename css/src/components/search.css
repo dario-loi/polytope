@@ -127,7 +127,11 @@
 
   @media (pointer: coarse) {
     .ply-search__field { block-size: 2.75rem; }
-    .ply-search__key { display: none; }
+    .ply-search__key, .ply-search-trigger__key { display: none; }
+    .ply-search__idle a { min-height: 2.75rem; min-width: 2.75rem; justify-content: center; }
+    .ply-search__close { min-height: 2.75rem; min-width: 2.75rem; }
+    /* Fields set at 16px or more, so iOS does not zoom the page when one takes focus. */
+    .ply-search__box .ply-search__input { font-size: max(16px, var(--ply-size-ui)); }
     .ply-search__dismiss { width: 2.75rem; height: 2.75rem; }
     .ply-topbar[data-ply-tabs="menu"] .ply-search--inline[data-expanded] .ply-search__box { block-size: 2.75rem; }
   }

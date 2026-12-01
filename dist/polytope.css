@@ -1,4 +1,4 @@
-/* Polytope v0.9.2. Generated; edit css/src instead. */
+/* Polytope v0.9.3. Generated; edit css/src instead. */
 @layer ply.reset, ply.base, ply.layout, ply.components, ply.utilities;
 /* Self-hosted faces. Ultra: Apache 2.0. Libre Franklin and JetBrains Mono: SIL OFL 1.1. License texts: ./fonts/LICENSE-*.txt */
 @font-face { font-family: "Ultra"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/ultra-latin-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -830,7 +830,11 @@
 
   @media (pointer: coarse) {
     .ply-search__field { block-size: 2.75rem; }
-    .ply-search__key { display: none; }
+    .ply-search__key, .ply-search-trigger__key { display: none; }
+    .ply-search__idle a { min-height: 2.75rem; min-width: 2.75rem; justify-content: center; }
+    .ply-search__close { min-height: 2.75rem; min-width: 2.75rem; }
+    /* Fields set at 16px or more, so iOS does not zoom the page when one takes focus. */
+    .ply-search__box .ply-search__input { font-size: max(16px, var(--ply-size-ui)); }
     .ply-search__dismiss { width: 2.75rem; height: 2.75rem; }
     .ply-topbar[data-ply-tabs="menu"] .ply-search--inline[data-expanded] .ply-search__box { block-size: 2.75rem; }
   }
@@ -1980,7 +1984,7 @@
 
   /* Touch. Fingers need 44px targets; the compact 36px sizes are for mouse and trackpad. */
   @media (pointer: coarse) {
-    .ply-tab, .ply-button--sm, .ply-segmented :is(button, label), .ply-search-trigger, .ply-code__copy { min-height: 2.75rem; }
+    .ply-tab, .ply-button--sm, .ply-segmented :is(button, label), .ply-search-trigger, .ply-code__copy, .ply-section-head__more { min-height: 2.75rem; }
     .ply-button--icon.ply-button--sm, .ply-search-trigger { min-width: 2.75rem; }
     .ply-menu--chapters > summary, .ply-code__copy { min-width: 2.75rem; }
     .ply-sidenav a { padding-block: 0.625rem; }
@@ -1989,7 +1993,12 @@
     .ply-check { padding-block: 0.625rem; }
     .ply-switch { min-height: 2.75rem; }
     :is(.ply-pub__links, .ply-paper__links, .ply-card__links, .ply-site-footer__links) a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-    :is(.ply-pub__links, .ply-card__links, .ply-site-footer__links) li > a, .ply-atlas__filter button { min-width: 2.75rem; justify-content: center; }
+    .ply-site-footer__links li > a, .ply-atlas__filter button { min-width: 2.75rem; justify-content: center; }
+    /* Links in a line of text keep their start edge on the column; extra width falls at the end. */
+    :is(.ply-card__links, .ply-pub__links, .ply-paper__links) a { min-width: 2.75rem; }
+    .ply-topbar__links .ply-tab { min-width: 2.75rem; justify-content: center; }
+    /* The Atlas link sits in running text, so it grows its target with padding and an opposite margin. */
+    .ply-atlas__go { padding-block: 0.6rem; margin-block: -0.6rem; }
     .ply-wordmark { display: inline-flex; align-items: center; min-height: 2.75rem; }
     .ply-authors__toggle button { min-height: 2.75rem; }
     /* A card's or publication's title runs as text, so it grows its target with padding and an
