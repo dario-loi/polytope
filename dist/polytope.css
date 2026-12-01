@@ -1,4 +1,4 @@
-/* Polytope v0.9.3. Generated; edit css/src instead. */
+/* Polytope v0.9.4. Generated; edit css/src instead. */
 @layer ply.reset, ply.base, ply.layout, ply.components, ply.utilities;
 /* Self-hosted faces. Ultra: Apache 2.0. Libre Franklin and JetBrains Mono: SIL OFL 1.1. License texts: ./fonts/LICENSE-*.txt */
 @font-face { font-family: "Ultra"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/ultra-latin-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -1496,6 +1496,10 @@
   .ply-pub__venue { font-size: var(--ply-size-sm); font-weight: var(--ply-weight-semibold); }
   .ply-pub__links { display: flex; flex-wrap: wrap; gap: var(--ply-space-3); font-size: var(--ply-size-sm); margin-top: var(--ply-space-1); }
   .ply-pub__links a { display: inline-flex; align-items: center; min-height: 1.5rem; }
+
+  /* An unbroken word (an identifier, a URL) wraps inside these, and no longer widens the grid or
+     flex track around it: break-word on the page does not shrink a track's minimum width. */
+  :is(.ply-paper__venue, .ply-pub__venue, .ply-post__lede, .ply-figure figcaption, .ply-authors > li, .ply-affiliations > li, .ply-paper__links a, .ply-pub__links a) { min-width: 0; overflow-wrap: anywhere; }
 }
 
 /* ---- components/card.css ---- */
@@ -1532,6 +1536,7 @@
   .ply-card:hover .ply-card__title a { text-decoration-color: var(--ply-color-accent); }
   .ply-card__meta { display: flex; flex-wrap: wrap; gap: 0 var(--ply-space-3); font-size: var(--ply-size-sm); font-weight: var(--ply-weight-semibold); color: var(--ply-color-text-muted); font-variant-numeric: tabular-nums; }
   .ply-card__meta > :first-child { color: var(--ply-color-text); }
+  .ply-card__meta, .ply-card__meta > * { min-width: 0; overflow-wrap: anywhere; }
   .ply-card__summary { font-size: var(--ply-size-ui); line-height: var(--ply-leading-normal); color: var(--ply-color-text-muted); max-width: 40rem; }
   /* Tags keep their own height when an aligned row makes the list taller than its content. */
   .ply-card__tags { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: var(--ply-space-2); list-style: none; padding: 0; margin-top: var(--ply-space-1); }

@@ -255,8 +255,12 @@ class PlySearch extends HTMLElement {
           return pf;
         })
         .catch((err) => {
-          this._indexed = true;
           console.warn(`[polytope] search: no Pagefind index at ${bundle}. Build one after the site build, for example: npx pagefind --site dist`, err);
+          // Not kept: the reader's next query tries the files again, so a dropped connection
+          // does not leave search broken until the page is reloaded.
+          this._pf = null;
+          this._loading = false;
+          this._indexed = true;
           this._status("missing");
           return null;
         });
@@ -272,15 +276,29 @@ class PlySearch extends HTMLElement {
     if (!q) { this._results = null; this.list.replaceChildren(); this._show(false); this._status(""); return; }
     const pf = await this._load();
     if (!pf) return;
-    const search = await pf.debouncedSearch(q, {}, 150);
-    // null means a newer query replaced this one before it ran.
-    if (search === null || q !== this.input.value.trim()) return;
-    this._q = q;
-    this._results = await this._rank(search.results, q);
+    try {
+      const search = await pf.debouncedSearch(q, {}, 150);
+      // null means a newer query replaced this one before it ran.
+      if (search === null || q !== this.input.value.trim()) return;
+      this._q = q;
+      this._results = await this._rank(search.results, q);
+      if (q !== this.input.value.trim()) return;
+      this._shown = 0;
+      this.list.replaceChildren();
+      await this._render();
+    } catch (err) {
+      this._failed(q, err);
+    }
+  }
+
+  // A search or a result file that fails after the index loaded (a dropped connection, a missing
+  // fragment): say that search is unavailable, as for a missing index, and keep the field usable.
+  _failed(q, err) {
     if (q !== this.input.value.trim()) return;
-    this._shown = 0;
+    console.warn("[polytope] search: a query failed", err);
+    this._results = null;
     this.list.replaceChildren();
-    await this._render();
+    this._status("missing");
   }
 
   async _render() {
@@ -289,7 +307,8 @@ class PlySearch extends HTMLElement {
     if (this.inline) return this._renderDrop(results);
     const q = this._q;
     const batch = results.slice(this._shown, this._shown + PAGE);
-    const data = await Promise.all(batch.map((r) => r._data ?? r.data()));
+    let data;
+    try { data = await Promise.all(batch.map((r) => r._data ?? r.data())); } catch (err) { return this._failed(q, err); }
     if (results !== this._results) return;
     for (const d of data) this.list.append(...this._hits(d));
     this._shown += batch.length;
@@ -307,7 +326,8 @@ class PlySearch extends HTMLElement {
   async _renderDrop(results) {
     const q = this._q;
     const batch = results.slice(0, PAGE);
-    const data = await Promise.all(batch.map((r) => r._data ?? r.data()));
+    let data;
+    try { data = await Promise.all(batch.map((r) => r._data ?? r.data())); } catch (err) { return this._failed(q, err); }
     if (results !== this._results) return;
     const groups = new Map();
     for (const d of data) {

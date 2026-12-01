@@ -5,7 +5,9 @@
 // drawing); this module draws the start state, reveals the figure, and runs. `replay` runs it
 // again when a choice changes the model. Any input on a control, or reduced motion switched on
 // mid-run, ends the run on the spot. Without the mark (reduced motion, no script, a late
-// script) nothing runs and the finished default state stays.
+// script) nothing runs and the finished default state stays. Printing, or a snapshot tool that
+// asks for print media, never sees the start state: a pending run jumps to the finished drawing
+// on `beforeprint`, and a page loaded in print media does not run at all.
 //   import { firstRun } from "@dario-loi/polytope/js/firstrun.js";
 //   const player = firstRun(figure, { duration: 2, start() {}, frame(p) {}, end(cancelled) {} });
 // This file only defines functions; it is not part of js/all.js.
@@ -58,6 +60,7 @@ export function stages(p, n) {
  */
 export function firstRun(root, run) {
   const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const printing = window.matchMedia("print");
   const controls = root.querySelector(".ply-model__controls");
   const stage = root.querySelector(".ply-model__stage") ?? root;
   let drop;
@@ -76,13 +79,19 @@ export function firstRun(root, run) {
       controls?.removeEventListener("touchstart", cut, true);
       controls?.removeEventListener("keydown", key, true);
       still.removeEventListener("change", reduce);
+      removeEventListener("beforeprint", settle);
+      printing.removeEventListener("change", print);
       if (finished) run.frame(1);
       run.end(cancelled);
     };
     const cut = () => stop(false, true);
     const key = (e) => { if (e.key !== "Tab" && e.key !== "Shift") cut(); };
     const reduce = () => { if (still.matches) stop(true, false); };
+    const settle = () => stop(true, false);
+    const print = () => { if (printing.matches) settle(); };
     drop = cut;
+    addEventListener("beforeprint", settle);
+    printing.addEventListener("change", print);
 
     controls?.addEventListener("pointerdown", cut, true);
     controls?.addEventListener("touchstart", cut, { capture: true, passive: true });
@@ -114,7 +123,7 @@ export function firstRun(root, run) {
   };
 
   if (root.dataset.first === "wait") {
-    if (still.matches) delete root.dataset.first; else play(true);
+    if (still.matches || printing.matches) delete root.dataset.first; else play(true);
   }
   return {
     replay() {

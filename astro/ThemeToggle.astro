@@ -1,6 +1,7 @@
 ---
 // Light/dark toggle. The choice is kept in localStorage ("ply-theme", no identifier) so the
-// next page opens in it; persist={false} keeps it for this page only.
+// next page opens in it; persist={false} keeps it for this page only. The switch needs script, so
+// a page without script hides it (the noscript rule below) and follows the system theme.
 import Icon from "./Icon.astro";
 interface Props { persist?: boolean }
 const { persist = true } = Astro.props;
@@ -9,6 +10,7 @@ const { persist = true } = Astro.props;
   <span class="ply-theme-toggle__light"><Icon name="moon" /></span>
   <span class="ply-theme-toggle__dark"><Icon name="sun" /></span>
 </button>
+<noscript><style is:inline>[data-ply-theme-toggle] { display: none; }</style></noscript>
 <style is:global>
   .ply-theme-toggle__dark { display: none; }
   :root[data-theme="dark"] .ply-theme-toggle__light { display: none; }

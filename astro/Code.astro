@@ -37,6 +37,7 @@ const transformers = [{
   <div class="ply-code__bar">
     <span class="ply-code__lang">{name}</span>
     {copy && <button class="ply-code__copy" type="button" data-ply-copy aria-label={copyName}>Copy</button>}
+    {copy && <noscript><style is:inline>.ply-code__copy { display: none; }</style></noscript>}
   </div>
   <Shiki code={src} lang={lang as any} theme={theme as any} transformers={transformers} />
 </div>

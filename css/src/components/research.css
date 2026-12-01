@@ -199,4 +199,8 @@
   .ply-pub__venue { font-size: var(--ply-size-sm); font-weight: var(--ply-weight-semibold); }
   .ply-pub__links { display: flex; flex-wrap: wrap; gap: var(--ply-space-3); font-size: var(--ply-size-sm); margin-top: var(--ply-space-1); }
   .ply-pub__links a { display: inline-flex; align-items: center; min-height: 1.5rem; }
+
+  /* An unbroken word (an identifier, a URL) wraps inside these, and no longer widens the grid or
+     flex track around it: break-word on the page does not shrink a track's minimum width. */
+  :is(.ply-paper__venue, .ply-pub__venue, .ply-post__lede, .ply-figure figcaption, .ply-authors > li, .ply-affiliations > li, .ply-paper__links a, .ply-pub__links a) { min-width: 0; overflow-wrap: anywhere; }
 }

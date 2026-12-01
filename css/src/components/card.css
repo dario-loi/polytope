@@ -31,6 +31,7 @@
   .ply-card:hover .ply-card__title a { text-decoration-color: var(--ply-color-accent); }
   .ply-card__meta { display: flex; flex-wrap: wrap; gap: 0 var(--ply-space-3); font-size: var(--ply-size-sm); font-weight: var(--ply-weight-semibold); color: var(--ply-color-text-muted); font-variant-numeric: tabular-nums; }
   .ply-card__meta > :first-child { color: var(--ply-color-text); }
+  .ply-card__meta, .ply-card__meta > * { min-width: 0; overflow-wrap: anywhere; }
   .ply-card__summary { font-size: var(--ply-size-ui); line-height: var(--ply-leading-normal); color: var(--ply-color-text-muted); max-width: 40rem; }
   /* Tags keep their own height when an aligned row makes the list taller than its content. */
   .ply-card__tags { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: var(--ply-space-2); list-style: none; padding: 0; margin-top: var(--ply-space-1); }
