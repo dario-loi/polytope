@@ -128,7 +128,6 @@ class PlySearch extends HTMLElement {
     this.more?.addEventListener("click", () => { this._render(); this.input.focus(); });
     if (this.inline) {
       this.trigger.setAttribute("aria-expanded", "false");
-      // The index loads on the first focus, not before: most pages never search.
       this.input.addEventListener("focus", () => { this._load(); this._openPanel(); });
       this.field.addEventListener("focusout", (e) => {
         if (e.relatedTarget instanceof Node && this.field.contains(e.relatedTarget)) return;
@@ -147,12 +146,29 @@ class PlySearch extends HTMLElement {
       });
       this.querySelector(".ply-search__dismiss")?.addEventListener("click", () => this.collapse(true));
     } else {
-      // Start fetching the index as soon as the reader shows intent.
-      for (const ev of ["pointerenter", "focus"]) this.trigger.addEventListener(ev, () => this._load(), { once: true });
+      this.trigger.addEventListener("focus", () => this._load(true), { once: true });
       this.dialog.addEventListener("click", (e) => { if (e.target === this.dialog) this.close(); });
       this.querySelector(".ply-search__close")?.addEventListener("click", () => this.close());
       this.dialog.addEventListener("close", () => this._select(-1));
     }
+    this._warm();
+  }
+
+  // The index starts loading before the first search, out of sight, so the first results come
+  // sooner. By default it starts when a pointer reaches the field or the trigger. With
+  // warm="idle" it starts once the page has loaded and the browser is idle, except on
+  // connections set to save data or on 2G.
+  _warm() {
+    const warm = () => this._load(true);
+    for (const target of [this.trigger, this.field]) {
+      for (const ev of ["pointerenter", "pointerdown"]) target?.addEventListener(ev, warm, { once: true, passive: true });
+    }
+    if (this.getAttribute("warm") !== "idle") return;
+    const net = navigator.connection;
+    if (net && (net.saveData || /2g/.test(net.effectiveType || ""))) return;
+    const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(warm, { timeout: 4000 }) : setTimeout(warm, 1500));
+    if (document.readyState === "complete") idle();
+    else addEventListener("load", idle, { once: true });
   }
 
   open() {
@@ -223,25 +239,29 @@ class PlySearch extends HTMLElement {
     this.input.setAttribute("aria-expanded", String(show && options));
   }
 
-  _load() {
+  // quiet: a warm-up, which shows nothing while the files load. A later call from the reader
+  // shows the loading line if they are still on their way.
+  _load(quiet = false) {
     if (!this._pf) {
       const bundle = (this.getAttribute("bundle") || "/pagefind/").replace(/\/?$/, "/");
-      this._status("loading");
       this._pf = import(/* @vite-ignore */ `${bundle}pagefind.js`)
         .then(async (pf) => {
           let ranking;
           try { ranking = JSON.parse(this.getAttribute("ranking") || "null") ?? undefined; } catch { ranking = undefined; }
           await pf.options({ baseUrl: this.getAttribute("base-url") || "/", ...(ranking ? { ranking } : {}) });
           await pf.init?.();
+          this._indexed = true;
           if (!this.input.value.trim()) this._status("");
           return pf;
         })
         .catch((err) => {
+          this._indexed = true;
           console.warn(`[polytope] search: no Pagefind index at ${bundle}. Build one after the site build, for example: npx pagefind --site dist`, err);
           this._status("missing");
           return null;
         });
     }
+    if (!quiet && !this._indexed && !this._loading) { this._loading = true; this._status("loading"); }
     return this._pf;
   }
 

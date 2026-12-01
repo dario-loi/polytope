@@ -38,6 +38,8 @@ interface Props {
   links?: { label: string; href: string }[];
   /** Pagefind ranking options, such as { pageLength: 0.2 } so short records do not crowd out pages. */
   ranking?: Record<string, number>;
+  /** When the index starts loading ahead of the first search: "intent" when a pointer reaches the field, "idle" once the page has loaded. */
+  warm?: "intent" | "idle";
   /** "dialog" opens a panel over the page; "inline" is a field in the bar with a drop panel. */
   variant?: "dialog" | "inline";
   /** Inline only: the site's results page. The panel ends with a link to it, with ?q= and the query added. */
@@ -47,10 +49,10 @@ interface Props {
   id?: string;
   class?: string;
 }
-const { label = "Search", placeholder = "Search", href = "#", bundle = "/pagefind/", baseUrl = "/", hint, links = [], ranking, variant = "dialog", resultsHref, emptyText = "Try one of these topics.", id = "ply-search", class: className } = Astro.props;
+const { label = "Search", placeholder = "Search", href = "#", bundle = "/pagefind/", baseUrl = "/", hint, links = [], ranking, warm = "intent", variant = "dialog", resultsHref, emptyText = "Try one of these topics.", id = "ply-search", class: className } = Astro.props;
 const inline = variant === "inline";
 ---
-<ply-search class:list={["ply-search", inline && "ply-search--inline", className]} id={id} bundle={bundle} base-url={baseUrl} ranking={ranking ? JSON.stringify(ranking) : undefined} variant={inline ? "inline" : undefined} results-href={inline ? resultsHref : undefined}>
+<ply-search class:list={["ply-search", inline && "ply-search--inline", className]} id={id} bundle={bundle} base-url={baseUrl} ranking={ranking ? JSON.stringify(ranking) : undefined} warm={warm === "idle" ? "idle" : undefined} variant={inline ? "inline" : undefined} results-href={inline ? resultsHref : undefined}>
   <a class="ply-search-trigger" href={href} data-ply-search-open aria-keyshortcuts="/ Control+K Meta+K"><span>{label}</span><kbd class="ply-search-trigger__key" aria-hidden="true">/</kbd><Icon name="search" /></a>
   {inline ? (
     <div class="ply-search__field" role="search" aria-label={label}>
