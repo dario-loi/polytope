@@ -10,12 +10,12 @@ export interface Scale {
   kind: "linear" | "log";
 }
 
-/** Linear scale from `domain` to `range`. */
+/** Linear scale from `domain` to `range`. A domain of one value (a single point) maps to the middle of the range. */
 export function linear(domain: [number, number], range: [number, number]): Scale {
   const [d0, d1] = domain;
   const [r0, r1] = range;
   const k = d1 === d0 ? 0 : (r1 - r0) / (d1 - d0);
-  const f = ((v: number) => r0 + (v - d0) * k) as Scale;
+  const f = (d1 === d0 ? () => (r0 + r1) / 2 : (v: number) => r0 + (v - d0) * k) as Scale;
   return Object.assign(f, { domain, range, kind: "linear" as const });
 }
 
@@ -25,8 +25,7 @@ export function log(domain: [number, number], range: [number, number]): Scale {
   if (d0 <= 0 || d1 <= 0) throw new Error("log scale needs a domain above 0");
   const [l0, l1] = [Math.log10(d0), Math.log10(d1)];
   const [r0, r1] = range;
-  const k = (r1 - r0) / (l1 - l0);
-  const f = ((v: number) => r0 + (Math.log10(v) - l0) * k) as Scale;
+  const f = (l1 === l0 ? () => (r0 + r1) / 2 : (v: number) => r0 + (Math.log10(v) - l0) * ((r1 - r0) / (l1 - l0))) as Scale;
   return Object.assign(f, { domain, range, kind: "log" as const });
 }
 
@@ -45,17 +44,20 @@ export function band(count: number, range: [number, number], padding = 0.28) {
 
 /** About `count` round tick values covering min to max (1, 2, 2.5 or 5 times a power of ten). */
 export function ticks(min: number, max: number, count = 5): number[] {
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return [];
   if (max === min) return [min];
   const raw = (max - min) / Math.max(count, 1);
   const p = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw) ?? 10 * p;
   const out: number[] = [];
-  for (let v = Math.ceil(min / step - 1e-9) * step; v <= max + step * 1e-9; v += step) out.push(+v.toFixed(10));
+  // The cap keeps a span too small for the numbers' precision (1e16 to 1e16 + 4) from looping for good.
+  for (let i = 0, v = Math.ceil(min / step - 1e-9) * step; v <= max + step * 1e-9 && i < 200 && v + step !== v; i++, v += step) out.push(+v.toFixed(10));
   return out;
 }
 
 /** The domain's end rounded up to the next tick, so the top gridline closes the plot. */
 export function niceMax(max: number, count = 5): number {
+  if (!Number.isFinite(max) || max <= 0) return 1;
   const t = ticks(0, max, count);
   const last = t.at(-1) ?? max;
   return last >= max ? last : last + (t[1] - t[0]);

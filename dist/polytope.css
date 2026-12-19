@@ -1,4 +1,4 @@
-/* Polytope v0.9.5. Generated; edit css/src instead. */
+/* Polytope v0.9.6. Generated; edit css/src instead. */
 @layer ply.reset, ply.base, ply.layout, ply.components, ply.utilities;
 /* Self-hosted faces. Ultra: Apache 2.0. Libre Franklin and JetBrains Mono: SIL OFL 1.1. License texts: ./fonts/LICENSE-*.txt */
 @font-face { font-family: "Ultra"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/ultra-latin-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -835,6 +835,8 @@
     /* Fields set at 16px or more, so iOS does not zoom the page when one takes focus. */
     .ply-search__box .ply-search__input { font-size: max(16px, var(--ply-size-ui)); }
     .ply-search__dismiss { width: 2.75rem; height: 2.75rem; }
+    /* The box's border takes 2px each side of the field; the input reaches across it, so the tap target is 44px. */
+    .ply-search__box .ply-search__input { min-block-size: 2.75rem; margin-block: calc(-1 * var(--ply-border-control)); }
     .ply-topbar[data-ply-tabs="menu"] .ply-search--inline[data-expanded] .ply-search__box { block-size: 2.75rem; }
   }
   @media (forced-colors: active) {
@@ -964,11 +966,15 @@
   .ply-slider::-moz-range-track { height: 3px; background: var(--ply-color-rule-strong); }
   .ply-slider::-webkit-slider-thumb { appearance: none; width: 1.125rem; height: 1.125rem; margin-top: -0.47rem; border-radius: var(--ply-radius-ball); background: var(--ply-color-accent); border: 0; }
   .ply-slider::-moz-range-thumb { width: 1.125rem; height: 1.125rem; border-radius: var(--ply-radius-ball); background: var(--ply-color-accent); border: 0; }
+  /* A finger needs 44px: the input is taller and pulled back by its margin, so the layout and the drawn track stay. */
+  @media (pointer: coarse) { .ply-slider { height: 2.75rem; margin-block: -0.625rem; } }
   .ply-slider:focus-visible { outline: 3px solid var(--ply-color-focus); outline-offset: 4px; }
 
   /* Segmented control: wall-label tabs in a row. */
   .ply-segmented { display: inline-flex; align-self: flex-start; max-width: 100%; overflow-x: auto; scrollbar-width: thin; border: var(--ply-border-control) solid var(--ply-color-rule-strong); }
   .ply-segmented button, .ply-segmented label { white-space: nowrap; appearance: none; border: 0; background: transparent; padding: 0 var(--ply-space-3); min-height: 2.25rem; display: inline-flex; align-items: center; font-size: var(--ply-size-sm); font-weight: var(--ply-weight-medium); color: var(--ply-color-text); cursor: pointer; }
+  /* A narrow strip scrolls; its options keep their size instead of squeezing over their own text. */
+  .ply-segmented > :is(button, label) { flex: none; }
   .ply-segmented :is(button, label) + :is(button, label) { border-inline-start: var(--ply-border-control) solid var(--ply-color-rule-strong); }
   .ply-segmented [aria-pressed="true"], .ply-segmented label:has(input:checked) { background: var(--ply-color-text); color: var(--ply-color-bg); font-weight: var(--ply-weight-semibold); }
   .ply-segmented input { position: absolute; opacity: 0; pointer-events: none; }
@@ -1251,6 +1257,9 @@
   .ply-atlas__list { display: grid; align-content: start; gap: var(--ply-space-4); padding-block: var(--ply-space-4) 20svh; }
   .ply-atlas__filter { justify-self: start; }
   @media (scripting: none) { .ply-atlas__filter { display: none; } }
+  /* Entries stay inside their column at any width; a long unbroken title or place breaks inside itself. */
+  .ply-atlas__list, .ply-atlas__stops, .ply-atlas__stop { min-width: 0; max-width: 100%; }
+  .ply-atlas__stop :is(.ply-atlas__title, .ply-atlas__org, .ply-atlas__meta, .ply-atlas__when, .ply-atlas__place) { overflow-wrap: anywhere; }
   .ply-atlas__stops { list-style: none; margin: 0; padding: 0; border-top: var(--ply-border-rule) solid var(--ply-color-rule-strong); }
   .ply-atlas__stop { display: flex; flex-direction: column; gap: var(--ply-space-1); padding-block: var(--ply-space-5) var(--ply-space-6); border-bottom: var(--ply-border-hair) solid var(--ply-color-rule); scroll-margin-block: var(--ply-space-6); }
   .ply-atlas__when { order: -1; margin: 0 0 var(--ply-space-2); font-family: var(--ply-font-display); font-size: var(--ply-size-xl); line-height: 1.1; font-variant-numeric: tabular-nums; text-wrap: balance; }
@@ -1279,6 +1288,28 @@
     .ply-atlas__controls { flex-direction: column; }
     .ply-atlas__readout { max-width: calc(100% - 6rem); }
     .ply-atlas__controls button + button { border-inline-start: 0; border-top: var(--ply-border-control) solid var(--ply-color-panel-text); }
+  }
+
+  /* A phone turned sideways has the width for the wide layout and not the height for a pinned globe
+     above the entries (a stacked stage would take most of a 375px screen), so it sets entries
+     and globe side by side from 36rem. */
+  @media (orientation: landscape) and (max-height: 32rem) {
+    /* Narrower than that it stays stacked, with a shorter globe so the entries keep the screen. */
+    .ply-atlas__map { height: clamp(7rem, 38svh, 12rem); }
+    @container ply-atlas (min-width: 36rem) {
+      .ply-atlas__frame { grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: var(--ply-space-7); align-items: start; }
+      .ply-atlas__head { grid-column: 1; grid-row: 1; }
+      .ply-atlas__caption { min-block-size: 0; display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
+      .ply-atlas__stage { grid-column: 2; grid-row: 1 / span 2; top: var(--ply-space-5); padding: 0; background: none; border: 0; }
+      /* Room for the caption under the stuck globe. The controls and readout sit at the top,
+         which is on screen from the first paint, before the globe has stuck. */
+      .ply-atlas__map { height: min(calc(100svh - 2 * var(--ply-space-5) - 2.5rem), 52rem); }
+      .ply-atlas__controls, .ply-atlas__readout { inset-block: var(--ply-space-3) auto; }
+      .ply-atlas__list { grid-column: 1; grid-row: 2; padding-block: 0 40svh; }
+      .ply-atlas__controls { flex-direction: column; }
+      .ply-atlas__readout { max-width: calc(100% - 6rem); }
+      .ply-atlas__controls button + button { border-inline-start: 0; border-top: var(--ply-border-control) solid var(--ply-color-panel-text); }
+    }
   }
   @media (max-width: 22rem) { .ply-atlas__readout { display: none; } }
   @media (pointer: coarse) {
@@ -1314,7 +1345,7 @@
   .ply-paper__links { display: flex; flex-wrap: wrap; gap: var(--ply-space-2); }
 
   /* Post header: title, lede, the date line, tags. The same title and rhythm as a paper's. */
-  .ply-post { display: grid; gap: var(--ply-space-4); padding-block: var(--ply-space-7); container-type: inline-size; width: 100%; }
+  .ply-post { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ply-space-4); padding-block: var(--ply-space-7); container-type: inline-size; width: 100%; }
   .ply-post__lede { font-size: var(--ply-size-lg); line-height: var(--ply-leading-normal); max-width: var(--ply-layout-measure); }
   .ply-post__meta { display: flex; flex-wrap: wrap; gap: var(--ply-space-1) var(--ply-space-4); font-size: var(--ply-size-sm); font-weight: var(--ply-weight-bold); font-variant-numeric: tabular-nums; }
   .ply-post__meta > * + *::before { content: ""; display: inline-block; width: 0.375rem; height: 0.375rem; margin-inline-end: var(--ply-space-4); border-radius: var(--ply-radius-ball); background: var(--ply-color-accent); vertical-align: 0.15em; }
@@ -1503,7 +1534,7 @@
 
   /* An unbroken word (an identifier, a URL) wraps inside these, and no longer widens the grid or
      flex track around it: break-word on the page does not shrink a track's minimum width. */
-  :is(.ply-paper__venue, .ply-pub__venue, .ply-post__lede, .ply-figure figcaption, .ply-authors > li, .ply-affiliations > li, .ply-paper__links a, .ply-pub__links a) { min-width: 0; overflow-wrap: anywhere; }
+  :is(.ply-paper__venue, .ply-pub__venue, .ply-post__lede, .ply-post__meta > *, .ply-figure figcaption, .ply-authors > li, .ply-affiliations > li, .ply-paper__links a, .ply-pub__links a) { min-width: 0; overflow-wrap: anywhere; }
 }
 
 /* ---- components/card.css ---- */
@@ -1518,7 +1549,7 @@
      cards under it sets them half and half. */
   .ply-cards:where(:not(:has(> :nth-child(3 of :not(.ply-card--lead))))) { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16rem, (100% - var(--ply-space-6)) / 2)), 1fr)); }
   .ply-cards:where(:not(:has(> :nth-child(2 of :not(.ply-card--lead))))) { grid-template-columns: minmax(0, 1fr); }
-  .ply-card { display: grid; grid-template-rows: auto 1fr; gap: var(--ply-space-4); align-content: start; min-width: 0; }
+  .ply-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--ply-space-4); align-content: start; min-width: 0; }
   .ply-card__panel { position: relative; display: block; background: var(--ply-color-panel); aspect-ratio: 100 / 56; overflow: hidden; text-decoration: none; }
   .ply-card__panel :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .ply-card__panel :is(.ply-complex-wrap, .ply-complex) { height: 100%; }
@@ -1815,13 +1846,13 @@
      arrow and a line, hairlines between, the tomato on the name when one is hovered. The exhibit
      goes beside them from 64rem. */
   .ply-lost { padding-block: var(--ply-space-5) var(--ply-space-8); display: grid; gap: var(--ply-space-6); align-items: start; }
-  .ply-lost__ways { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: var(--ply-border-rule) solid var(--ply-color-rule-strong); }
+  .ply-lost__ways { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: var(--ply-border-rule) solid var(--ply-color-rule-strong); }
   .ply-prose .ply-lost__ways { padding-inline-start: 0; }
   .ply-prose .ply-lost__ways > li + li { margin-top: 0; }
   .ply-lost__ways li { border-bottom: var(--ply-border-hair) solid var(--ply-color-rule); }
-  .ply-lost__way { display: grid; gap: var(--ply-space-1); padding-block: var(--ply-space-4); text-decoration: none; color: inherit; }
-  .ply-lost__label { font-family: var(--ply-font-display); font-size: var(--ply-size-xl); display: inline-flex; align-items: center; gap: var(--ply-space-2); overflow-wrap: anywhere; }
-  .ply-lost__note { color: var(--ply-color-text-muted); }
+  .ply-lost__way { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ply-space-1); padding-block: var(--ply-space-4); text-decoration: none; color: inherit; }
+  .ply-lost__label { font-family: var(--ply-font-display); font-size: var(--ply-size-xl); display: inline-flex; align-items: center; gap: var(--ply-space-2); min-width: 0; overflow-wrap: anywhere; }
+  .ply-lost__note { color: var(--ply-color-text-muted); min-width: 0; overflow-wrap: anywhere; }
   .ply-lost__way:hover .ply-lost__label, .ply-lost__way:focus-visible .ply-lost__label { color: var(--ply-color-accent-text); }
   @media (min-width: 64rem) {
     .ply-lost:has(> .ply-lost__exhibit) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--ply-space-7); }
@@ -1837,7 +1868,9 @@
 @layer ply.components {
   /* Chart frame for SVG or canvas charts drawn by D3, Observable Plot, or by hand.
      Series colors come from --ply-viz-1 ... --ply-viz-8 in that order. */
-  .ply-chart { display: grid; gap: var(--ply-space-3); max-width: 100%; }
+  .ply-chart { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ply-space-3); max-width: 100%; }
+  /* A long unbroken title, note, or legend name breaks inside itself and never widens the chart. */
+  .ply-chart :is(.ply-chart__title, .ply-chart__subtitle, .ply-chart__source, .ply-legend li) { min-width: 0; overflow-wrap: anywhere; }
   .ply-chart__title { font-weight: var(--ply-weight-bold); font-size: var(--ply-size-md); line-height: 1.3; margin: 0; }
   .ply-chart__subtitle { font-size: var(--ply-size-sm); color: var(--ply-color-text-muted); margin-top: var(--ply-space-1); }
   .ply-chart__plot { position: relative; overflow-x: auto; }
@@ -2038,6 +2071,23 @@
     .ply-atlas__controls, .ply-atlas__readout, .ply-atlas__filter, .ply-article__contents, .ply-bibtex__files { display: none !important; }
     /* The globe prints once at the top of its entries, as it stands. */
     .ply-atlas__stage { position: static; }
+    /* A model's buttons, sliders and the labels that name them do nothing on paper; its readouts, which state the result, stay, and a model with none loses the empty box. */
+    .ply-model__controls :is(.ply-control, .ply-segmented, fieldset, label, legend, button, input, select, textarea):not(:has(.ply-readout)) { display: none !important; }
+    .ply-model__controls:not(:has(.ply-readout)) { display: none !important; }
+    .ply-chart, .ply-atlas__stop { break-inside: avoid; }
+    .ply-atlas__when, .ply-wall__label, .ply-section-head, .ply-rule { break-after: avoid; }
+    /* A publication, and a head with the first thing under it, stay on one page. */
+    .ply-pub { break-inside: avoid; }
+    /* A year wall prints as flex columns, not a grid: Chromium splits a grid row between the section head
+       and its first entry however the breaks are marked, and flex columns keep the head with its entry. */
+    /* Chromium prints grids that run over a page break with text laid over text (a link row over the next
+       title). Containers that can split across pages print as blocks, with their gaps as margins. */
+    .ply-atlas__frame, .ply-atlas__list, .ply-atlas__stops, .ply-wall, .ply-wall__entries, .ply-pub { display: block; }
+    .ply-atlas__list > * + *, .ply-wall__entries > li + li { margin-top: var(--ply-space-4); }
+    .ply-pub > * + * { margin-top: var(--ply-space-1); }
+    .ply-wall__year { display: flex; gap: var(--ply-space-6); }
+    .ply-wall__label { position: static; flex: 0 0 9rem; }
+    .ply-wall__year > :not(.ply-wall__label) { flex: 1 1 0; min-width: 0; }
     .ply-atlas__map { height: 18rem; break-inside: avoid; }
     .ply-atlas__list { padding-block-end: 0; }
     .ply-docs, .ply-article { display: block; }
@@ -2054,7 +2104,10 @@
     .ply-code pre span { color: inherit !important; }
     /* On paper a link cannot be followed, so a link to another site prints its address. The
        paper header's buttons print as lines of text. */
-    :is(.ply-prose, .ply-pub__links, .ply-paper__links, .ply-footnotes) a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; font-weight: var(--ply-weight-regular); overflow-wrap: anywhere; }
+    :is(.ply-prose, .ply-pub__links, .ply-paper__links, .ply-footnotes) a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; font-weight: var(--ply-weight-regular); overflow-wrap: anywhere; word-break: break-all; }
+    /* Links in a row print as running text, so a long address wraps along the line. */
+    .ply-pub__links { display: block; }
+    .ply-pub__links a { display: inline; margin-inline-end: var(--ply-space-3); }
     .ply-paper__links { display: grid; gap: var(--ply-space-1); }
     .ply-paper__links a { display: block; min-height: 0; padding: 0; border: 0; background: none; color: var(--ply-color-text); font-weight: var(--ply-weight-semibold); text-align: start; }
     .ply-paper__links .ply-icon { display: none; }

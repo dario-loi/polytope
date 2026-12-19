@@ -51,11 +51,15 @@
   .ply-slider::-moz-range-track { height: 3px; background: var(--ply-color-rule-strong); }
   .ply-slider::-webkit-slider-thumb { appearance: none; width: 1.125rem; height: 1.125rem; margin-top: -0.47rem; border-radius: var(--ply-radius-ball); background: var(--ply-color-accent); border: 0; }
   .ply-slider::-moz-range-thumb { width: 1.125rem; height: 1.125rem; border-radius: var(--ply-radius-ball); background: var(--ply-color-accent); border: 0; }
+  /* A finger needs 44px: the input is taller and pulled back by its margin, so the layout and the drawn track stay. */
+  @media (pointer: coarse) { .ply-slider { height: 2.75rem; margin-block: -0.625rem; } }
   .ply-slider:focus-visible { outline: 3px solid var(--ply-color-focus); outline-offset: 4px; }
 
   /* Segmented control: wall-label tabs in a row. */
   .ply-segmented { display: inline-flex; align-self: flex-start; max-width: 100%; overflow-x: auto; scrollbar-width: thin; border: var(--ply-border-control) solid var(--ply-color-rule-strong); }
   .ply-segmented button, .ply-segmented label { white-space: nowrap; appearance: none; border: 0; background: transparent; padding: 0 var(--ply-space-3); min-height: 2.25rem; display: inline-flex; align-items: center; font-size: var(--ply-size-sm); font-weight: var(--ply-weight-medium); color: var(--ply-color-text); cursor: pointer; }
+  /* A narrow strip scrolls; its options keep their size instead of squeezing over their own text. */
+  .ply-segmented > :is(button, label) { flex: none; }
   .ply-segmented :is(button, label) + :is(button, label) { border-inline-start: var(--ply-border-control) solid var(--ply-color-rule-strong); }
   .ply-segmented [aria-pressed="true"], .ply-segmented label:has(input:checked) { background: var(--ply-color-text); color: var(--ply-color-bg); font-weight: var(--ply-weight-semibold); }
   .ply-segmented input { position: absolute; opacity: 0; pointer-events: none; }

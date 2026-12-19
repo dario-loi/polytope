@@ -30,7 +30,9 @@ function build(toc) {
 
 function track(toc) {
   const links = [...toc.querySelectorAll('a[href^="#"]')];
-  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean);
+  // A hash with a stray percent sign does not decode; that link is left out, not the whole list.
+  const target = (a) => { try { return document.getElementById(decodeURIComponent(a.hash.slice(1))); } catch { return null; } };
+  const targets = links.map(target).filter(Boolean);
   if (!targets.length) return;
   const visible = new Set();
   const io = new IntersectionObserver((entries) => {
@@ -38,7 +40,7 @@ function track(toc) {
     const first = targets.find((t) => visible.has(t));
     if (!first) return;
     for (const a of links) {
-      if (a.hash.slice(1) === first.id) a.setAttribute("aria-current", "true");
+      if (target(a) === first) a.setAttribute("aria-current", "true");
       else a.removeAttribute("aria-current");
     }
   }, { rootMargin: "0px 0px -65% 0px" });

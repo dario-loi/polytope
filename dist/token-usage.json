@@ -414,7 +414,8 @@
     "components/search.css",
     "components/section.css",
     "components/writing.css",
-    "layout.css"
+    "layout.css",
+    "modes.css"
   ],
   "--ply-size-3xl": [
     "components/research.css",
@@ -550,6 +551,7 @@
     "components/viz.css",
     "components/writing.css",
     "layout.css",
+    "modes.css",
     "utilities.css"
   ],
   "--ply-viz-surface": [

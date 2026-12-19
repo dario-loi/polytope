@@ -10,6 +10,23 @@ import ReleaseModel from "../../components/exhibits/ReleaseModel.astro";
       <p class="ply-wall__label">0.9</p>
       <ul class="ply-wall__entries">
         <li class="ply-pub">
+          <p class="ply-pub__title">0.9.6, landscape phones and paper</p>
+          <p class="ply-pub__venue">18 December 2026</p>
+          <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">
+            <ul>
+              <li>Long unbroken words in an Atlas stop, a post header's meta line, a chart title or legend, a card, or the ways on the Lost page wrap inside their box at every width, so the page no longer scrolls sideways.</li>
+              <li>On a phone held sideways, the Atlas puts its entries beside a pinned map once it is 36rem wide. Narrower, the pinned map is at most 12rem tall.</li>
+              <li>On a touch screen, the search field and <code>Slider</code> are 44px tall, and the layout matches the one under a mouse. A segmented control keeps each option's width and scrolls inside its own strip when the row is too narrow.</li>
+              <li>In print, history walls, Atlas lists, and publication entries are plain blocks, so Chromium no longer prints one entry over another across a page break. Date labels, year labels, and section heads stay with the entry after them, and a chart or a publication entry stays on one page. A model's buttons and inputs are hidden and its readouts stay. Printed link addresses are smaller and wrap.</li>
+              <li>Search shows the "Search is not available" message when the index has not loaded after 10 seconds. <kbd>Enter</kbd> does nothing while an input method is composing, and it opens the results page rather than a result from an earlier query. The count read to screen readers clears after a query with no results.</li>
+              <li>The Atlas leaves <kbd>Ctrl</kbd>, <kbd>Cmd</kbd>, and <kbd>Alt</kbd> shortcuts to the browser, so page zoom works while the map has focus. Switching windows during a drag ends the drag.</li>
+              <li>Copy works where the Clipboard API is missing or refused, and focus returns to the button.</li>
+              <li><code>LinePlot</code> and <code>BarPlot</code> leave a gap for a missing or non-finite value, draw empty data without errors, and center a single value. <code>PostHeader</code> skips a date it cannot read and the build goes on. The table of contents handles a malformed heading link. <code>Machine</code> uses its defaults for non-numeric <code>rows</code> or <code>balls</code>, and <code>Machine</code> and <code>Complex</code> finish their drawing when Safari prints.</li>
+              <li>To update: <code>npm install @dario-loi/polytope@0.9.6</code>, <code>pip install -U polytope-theme</code>.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="ply-pub">
           <p class="ply-pub__title">0.9.5, mast, footer, cards, and search</p>
           <p class="ply-pub__venue">1 December 2026</p>
           <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">

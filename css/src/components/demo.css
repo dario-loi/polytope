@@ -76,13 +76,13 @@
      arrow and a line, hairlines between, the tomato on the name when one is hovered. The exhibit
      goes beside them from 64rem. */
   .ply-lost { padding-block: var(--ply-space-5) var(--ply-space-8); display: grid; gap: var(--ply-space-6); align-items: start; }
-  .ply-lost__ways { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: var(--ply-border-rule) solid var(--ply-color-rule-strong); }
+  .ply-lost__ways { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border-top: var(--ply-border-rule) solid var(--ply-color-rule-strong); }
   .ply-prose .ply-lost__ways { padding-inline-start: 0; }
   .ply-prose .ply-lost__ways > li + li { margin-top: 0; }
   .ply-lost__ways li { border-bottom: var(--ply-border-hair) solid var(--ply-color-rule); }
-  .ply-lost__way { display: grid; gap: var(--ply-space-1); padding-block: var(--ply-space-4); text-decoration: none; color: inherit; }
-  .ply-lost__label { font-family: var(--ply-font-display); font-size: var(--ply-size-xl); display: inline-flex; align-items: center; gap: var(--ply-space-2); overflow-wrap: anywhere; }
-  .ply-lost__note { color: var(--ply-color-text-muted); }
+  .ply-lost__way { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ply-space-1); padding-block: var(--ply-space-4); text-decoration: none; color: inherit; }
+  .ply-lost__label { font-family: var(--ply-font-display); font-size: var(--ply-size-xl); display: inline-flex; align-items: center; gap: var(--ply-space-2); min-width: 0; overflow-wrap: anywhere; }
+  .ply-lost__note { color: var(--ply-color-text-muted); min-width: 0; overflow-wrap: anywhere; }
   .ply-lost__way:hover .ply-lost__label, .ply-lost__way:focus-visible .ply-lost__label { color: var(--ply-color-accent-text); }
   @media (min-width: 64rem) {
     .ply-lost:has(> .ply-lost__exhibit) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--ply-space-7); }

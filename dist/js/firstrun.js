@@ -106,6 +106,8 @@ export function firstRun(root, run) {
 
     const go = () => {
       if (over) return;
+      // A duration that is not a positive number would never finish: end on the finished state.
+      if (!(run.duration > 0)) return stop(true, false);
       let t0 = 0;
       const tick = (now) => {
         if (!t0) t0 = now;

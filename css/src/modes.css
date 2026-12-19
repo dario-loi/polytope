@@ -90,6 +90,23 @@
     .ply-atlas__controls, .ply-atlas__readout, .ply-atlas__filter, .ply-article__contents, .ply-bibtex__files { display: none !important; }
     /* The globe prints once at the top of its entries, as it stands. */
     .ply-atlas__stage { position: static; }
+    /* A model's buttons, sliders and the labels that name them do nothing on paper; its readouts, which state the result, stay, and a model with none loses the empty box. */
+    .ply-model__controls :is(.ply-control, .ply-segmented, fieldset, label, legend, button, input, select, textarea):not(:has(.ply-readout)) { display: none !important; }
+    .ply-model__controls:not(:has(.ply-readout)) { display: none !important; }
+    .ply-chart, .ply-atlas__stop { break-inside: avoid; }
+    .ply-atlas__when, .ply-wall__label, .ply-section-head, .ply-rule { break-after: avoid; }
+    /* A publication, and a head with the first thing under it, stay on one page. */
+    .ply-pub { break-inside: avoid; }
+    /* A year wall prints as flex columns, not a grid: Chromium splits a grid row between the section head
+       and its first entry however the breaks are marked, and flex columns keep the head with its entry. */
+    /* Chromium prints grids that run over a page break with text laid over text (a link row over the next
+       title). Containers that can split across pages print as blocks, with their gaps as margins. */
+    .ply-atlas__frame, .ply-atlas__list, .ply-atlas__stops, .ply-wall, .ply-wall__entries, .ply-pub { display: block; }
+    .ply-atlas__list > * + *, .ply-wall__entries > li + li { margin-top: var(--ply-space-4); }
+    .ply-pub > * + * { margin-top: var(--ply-space-1); }
+    .ply-wall__year { display: flex; gap: var(--ply-space-6); }
+    .ply-wall__label { position: static; flex: 0 0 9rem; }
+    .ply-wall__year > :not(.ply-wall__label) { flex: 1 1 0; min-width: 0; }
     .ply-atlas__map { height: 18rem; break-inside: avoid; }
     .ply-atlas__list { padding-block-end: 0; }
     .ply-docs, .ply-article { display: block; }
@@ -106,7 +123,10 @@
     .ply-code pre span { color: inherit !important; }
     /* On paper a link cannot be followed, so a link to another site prints its address. The
        paper header's buttons print as lines of text. */
-    :is(.ply-prose, .ply-pub__links, .ply-paper__links, .ply-footnotes) a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; font-weight: var(--ply-weight-regular); overflow-wrap: anywhere; }
+    :is(.ply-prose, .ply-pub__links, .ply-paper__links, .ply-footnotes) a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; font-weight: var(--ply-weight-regular); overflow-wrap: anywhere; word-break: break-all; }
+    /* Links in a row print as running text, so a long address wraps along the line. */
+    .ply-pub__links { display: block; }
+    .ply-pub__links a { display: inline; margin-inline-end: var(--ply-space-3); }
     .ply-paper__links { display: grid; gap: var(--ply-space-1); }
     .ply-paper__links a { display: block; min-height: 0; padding: 0; border: 0; background: none; color: var(--ply-color-text); font-weight: var(--ply-weight-semibold); text-align: start; }
     .ply-paper__links .ply-icon { display: none; }

@@ -53,32 +53,35 @@ const p = Astro.props;
 const { title, subtitle, source, class: className, alt, x, xLabels, xScale = "linear", xLabel, valueLabel, series, reference = [], endValues = true, markers = true, table = true } = p;
 const format = p.format ?? ((v: number) => fmt(v));
 const valueFormat = p.valueFormat ?? format;
-const all = series.flatMap((s) => s.values).filter((v): v is number => v != null);
-const domain: [number, number] = p.domain ?? [Math.min(0, ...all), niceMax(Math.max(...all, ...reference.map((r) => r.value)))];
+// A value that is missing or not a finite number leaves a gap in its line.
+const usable = (v: Value): v is number => v != null && Number.isFinite(v);
+const all = series.flatMap((s) => s.values).filter(usable);
+const domain: [number, number] = p.domain ?? [Math.min(0, ...all), niceMax(Math.max(...all, ...reference.map((r) => r.value).filter(Number.isFinite)))];
 const tickValues = p.ticks ?? makeTicks(domain[0], domain[1], 5);
 const FS = 14;
 const W = p.width ?? 576;
 const ends = series.map((s) => {
-  const i = s.values.findLastIndex((v) => v != null);
+  const i = s.values.findLastIndex((v, k) => usable(v) && Number.isFinite(x[k]));
   return i < 0 ? null : { i, v: s.values[i] as number };
 });
 const endW = endValues ? Math.max(0, ...ends.map((e, si) => (e ? textWidth(`${series[si].label} ${valueFormat(e.v)}`, FS) * 1.04 : 0))) : 0;
-const left = Math.max(...tickValues.map((t) => textWidth(format(t), FS))) + 12;
+const left = Math.max(0, ...tickValues.map((t) => textWidth(format(t), FS))) + 12;
 const right = (endValues ? endW + 16 : 0) + 10;
 const top = (valueLabel ? 22 : 0) + 12;
 const plotH = p.height ?? 240;
 const bottom = 12 + FS * 1.25 * Math.max(1, ...(xLabels ?? [""]).map((l) => parseLabel(l).length)) + (xLabel ? 22 : 0);
 const H = Math.round(top + plotH + bottom);
-const x0 = left, x1 = W - right, y0 = top, y1 = top + plotH;
+// Long end labels cannot take the plot's whole width.
+const x0 = left, x1 = Math.max(W - right, left + 80), y0 = top, y1 = top + plotH;
 const pad = 14; // keeps the first and last markers off the axis ends
 const sx = xScale === "point"
-  ? ((v: number) => { const i = x.indexOf(v); return x0 + pad + (i / Math.max(x.length - 1, 1)) * (x1 - x0 - 2 * pad); })
-  : (xScale === "log" ? log : linear)([x[0], x[x.length - 1]], [x0 + pad, x1 - pad]);
+  ? ((v: number) => { const i = x.indexOf(v); return x.length < 2 ? (x0 + x1) / 2 : x0 + pad + (i / (x.length - 1)) * (x1 - x0 - 2 * pad); })
+  : (xScale === "log" ? log : linear)([x[0] ?? 0, x[x.length - 1] ?? 1], [x0 + pad, x1 - pad]);
 const sy = linear(domain, [y1, y0]);
 const base = Math.min(Math.max(0, domain[0]), domain[1]);
 const lines = series.map((s, si) => {
   const st = styleOf(slotOf(s.slot, si));
-  const pts = s.values.map((v, i) => (v == null ? null : { x: sx(x[i]), y: sy(v), v, xi: i }));
+  const pts = s.values.map((v, i) => (!usable(v) || !Number.isFinite(x[i]) ? null : { x: sx(x[i]), y: sy(v), v, xi: i }));
   let d = "", pen = false;
   for (const pt of pts) {
     if (!pt) { pen = false; continue; }
@@ -133,7 +136,7 @@ const cells = (label: string) => parseLabel(label).map((segs, li) => ({ li, segs
         <tbody>{x.map((_, i) => (
           <tr>
             <th scope="row">{cells(tickText(i)).map(({ li, segs }) => <Fragment>{li > 0 && " "}{segs.map((s) => s.shift === "sup" ? <sup>{s.text}</sup> : s.shift === "sub" ? <sub>{s.text}</sub> : s.text)}</Fragment>)}</th>
-            {series.map((s) => <td class="ply-num">{s.values[i] == null ? "" : valueFormat(s.values[i] as number)}</td>)}
+            {series.map((s) => <td class="ply-num">{usable(s.values[i]) ? valueFormat(s.values[i] as number) : ""}</td>)}
           </tr>
         ))}</tbody>
       </table>

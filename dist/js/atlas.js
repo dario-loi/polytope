@@ -202,7 +202,14 @@ class PlyAtlas extends HTMLElement {
     const theme = () => { this._colors = null; this._paint(); };
     // A window that loses focus mid-drag may never send the pointer's release, and a touch
     // left behind would turn the next drag into a pinch.
-    const lost = () => { if (this._ptrs.size) { this._ptrs.clear(); this.map.removeAttribute("data-dragging"); this._level(); } };
+    const lost = () => {
+      this._pending.clear();
+      if (!this._ptrs.size) return;
+      for (const id of this._ptrs.keys()) { try { this.map.releasePointerCapture(id); } catch {} }
+      this._ptrs.clear();
+      this.map.removeAttribute("data-dragging");
+      this._level();
+    };
     this._global = [[window, "scroll", scroll], [window, "resize", scroll], [window, "blur", lost]];
     for (const q of ["(prefers-color-scheme: dark)", "(forced-colors: active)", "print"]) this._global.push([matchMedia(q), "change", theme]);
     this._mo = new MutationObserver(theme);
@@ -959,6 +966,8 @@ class PlyAtlas extends HTMLElement {
 
   _key(e) {
     if (e.target !== this.map || !this._live) return;
+    // Ctrl, Cmd, and Alt chords belong to the browser: Ctrl+minus and Ctrl+0 zoom the page.
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const step = Math.min(this._w, this._h) * 0.15;
     const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
     if (moves[e.key]) { e.preventDefault(); this._halt(); this._turn(-moves[e.key][0], -moves[e.key][1]); this._level(); }

@@ -75,7 +75,9 @@ const format = p.format ?? ((v: number) => fmt(v));
 const valueFormat = p.valueFormat ?? format;
 const panels = p.panels ?? [{ title: "", values: series.map((s) => s.values ?? []) }];
 const hasPanelTitles = panels.some((pn) => pn.title);
-const all = panels.flatMap((pn) => pn.values.flat()).filter((v): v is number => v != null);
+// A value that is missing or not a finite number leaves its bar out.
+const usable = (v: Value | undefined): v is number => v != null && Number.isFinite(v);
+const all = panels.flatMap((pn) => pn.values.flat()).filter(usable);
 const lo = Math.min(0, ...all);
 const domain: [number, number] = p.domain ?? [lo < 0 ? -niceMax(-lo) : 0, niceMax(Math.max(0, ...all) || 1)];
 const tickValues = p.ticks ?? makeTicks(domain[0], domain[1], 5);
@@ -89,23 +91,23 @@ const slotFor = (si: number, ci: number) => {
   return slotOf(series[si].slot, si);
 };
 const usedSlots = [...new Set(categories.flatMap((_, ci) => series.map((_, si) => slotFor(si, ci))))];
-const catLines = Math.max(...categories.map((c) => parseLabel(c).length));
-const tickW = Math.max(...tickValues.map((t) => textWidth(format(t), FS)));
-const valW = showValues ? Math.max(...all.map((v) => textWidth(valueFormat(v), FS))) : 0;
+const catLines = Math.max(1, ...categories.map((c) => parseLabel(c).length));
+const tickW = Math.max(0, ...tickValues.map((t) => textWidth(format(t), FS)));
+const valW = showValues ? Math.max(0, ...all.map((v) => textWidth(valueFormat(v), FS))) : 0;
 const W = p.width ?? 576;
 const gap = 28;
 
 // Margins: tick labels on the left (vertical) or category labels (horizontal); room above for
 // the value axis label, panel titles, and value labels.
 const top = (valueLabel && !horizontal ? 20 : 0) + (hasPanelTitles ? 24 : 0) + (showValues && !horizontal ? 18 : 8);
-const left = horizontal ? Math.max(...categories.map((c) => textWidth(c, FS))) + 14 : tickW + 12;
+const left = horizontal ? Math.max(0, ...categories.map((c) => textWidth(c, FS))) + 14 : tickW + 12;
 const right = horizontal ? valW + 14 : 6;
 const plotH = p.height ?? (horizontal ? categories.length * 30 : 220);
 const bottom = horizontal
   ? 26 + (valueLabel ? 20 : 0)
   : 12 + catLines * FS * LEAD + (categoryLabel ? 22 : 0);
 const H = Math.round(top + plotH + bottom);
-const panelW = (W - left - right - gap * (panels.length - 1)) / panels.length;
+const panelW = Math.max(40, (W - left - right - gap * (panels.length - 1)) / panels.length);
 const y0 = top, y1 = top + plotH;
 
 const layout = panels.map((pn, pi) => {
@@ -116,7 +118,7 @@ const layout = panels.map((pn, pi) => {
   const bw = (b.width - inner * (n - 1)) / n;
   const bars = categories.flatMap((cat, ci) => series.map((s, si) => {
     const val = pn.values[si]?.[ci];
-    if (val == null) return null;
+    if (!usable(val)) return null;
     const slot = slotFor(si, ci);
     const along = b.start(ci) + si * (bw + inner);
     const a = v(base), z = v(val);
@@ -191,7 +193,7 @@ const columns = panels.flatMap((pn) => series.map((s, si) => ({ head: [pn.title,
           <tr>
             <th scope="row">{lineBreaks(c).map((segs, li) => <Fragment>{li > 0 && " "}{segs.map((s) => s.shift === "sup" ? <sup>{s.text}</sup> : s.shift === "sub" ? <sub>{s.text}</sub> : s.text)}</Fragment>)}</th>
             {groups && <td>{groups[group![ci]]?.label}</td>}
-            {columns.map((col) => { const val = col.pn.values[col.si]?.[ci]; return <td class="ply-num">{val == null ? "" : valueFormat(val)}</td>; })}
+            {columns.map((col) => { const val = col.pn.values[col.si]?.[ci]; return <td class="ply-num">{usable(val) ? valueFormat(val) : ""}</td>; })}
           </tr>
         ))}</tbody>
       </table>

@@ -94,6 +94,9 @@
   .ply-atlas__list { display: grid; align-content: start; gap: var(--ply-space-4); padding-block: var(--ply-space-4) 20svh; }
   .ply-atlas__filter { justify-self: start; }
   @media (scripting: none) { .ply-atlas__filter { display: none; } }
+  /* Entries stay inside their column at any width; a long unbroken title or place breaks inside itself. */
+  .ply-atlas__list, .ply-atlas__stops, .ply-atlas__stop { min-width: 0; max-width: 100%; }
+  .ply-atlas__stop :is(.ply-atlas__title, .ply-atlas__org, .ply-atlas__meta, .ply-atlas__when, .ply-atlas__place) { overflow-wrap: anywhere; }
   .ply-atlas__stops { list-style: none; margin: 0; padding: 0; border-top: var(--ply-border-rule) solid var(--ply-color-rule-strong); }
   .ply-atlas__stop { display: flex; flex-direction: column; gap: var(--ply-space-1); padding-block: var(--ply-space-5) var(--ply-space-6); border-bottom: var(--ply-border-hair) solid var(--ply-color-rule); scroll-margin-block: var(--ply-space-6); }
   .ply-atlas__when { order: -1; margin: 0 0 var(--ply-space-2); font-family: var(--ply-font-display); font-size: var(--ply-size-xl); line-height: 1.1; font-variant-numeric: tabular-nums; text-wrap: balance; }
@@ -122,6 +125,28 @@
     .ply-atlas__controls { flex-direction: column; }
     .ply-atlas__readout { max-width: calc(100% - 6rem); }
     .ply-atlas__controls button + button { border-inline-start: 0; border-top: var(--ply-border-control) solid var(--ply-color-panel-text); }
+  }
+
+  /* A phone turned sideways has the width for the wide layout and not the height for a pinned globe
+     above the entries (a stacked stage would take most of a 375px screen), so it sets entries
+     and globe side by side from 36rem. */
+  @media (orientation: landscape) and (max-height: 32rem) {
+    /* Narrower than that it stays stacked, with a shorter globe so the entries keep the screen. */
+    .ply-atlas__map { height: clamp(7rem, 38svh, 12rem); }
+    @container ply-atlas (min-width: 36rem) {
+      .ply-atlas__frame { grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: var(--ply-space-7); align-items: start; }
+      .ply-atlas__head { grid-column: 1; grid-row: 1; }
+      .ply-atlas__caption { min-block-size: 0; display: block; -webkit-line-clamp: none; line-clamp: none; overflow: visible; }
+      .ply-atlas__stage { grid-column: 2; grid-row: 1 / span 2; top: var(--ply-space-5); padding: 0; background: none; border: 0; }
+      /* Room for the caption under the stuck globe. The controls and readout sit at the top,
+         which is on screen from the first paint, before the globe has stuck. */
+      .ply-atlas__map { height: min(calc(100svh - 2 * var(--ply-space-5) - 2.5rem), 52rem); }
+      .ply-atlas__controls, .ply-atlas__readout { inset-block: var(--ply-space-3) auto; }
+      .ply-atlas__list { grid-column: 1; grid-row: 2; padding-block: 0 40svh; }
+      .ply-atlas__controls { flex-direction: column; }
+      .ply-atlas__readout { max-width: calc(100% - 6rem); }
+      .ply-atlas__controls button + button { border-inline-start: 0; border-top: var(--ply-border-control) solid var(--ply-color-panel-text); }
+    }
   }
   @media (max-width: 22rem) { .ply-atlas__readout { display: none; } }
   @media (pointer: coarse) {

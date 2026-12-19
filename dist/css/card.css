@@ -10,7 +10,7 @@
      cards under it sets them half and half. */
   .ply-cards:where(:not(:has(> :nth-child(3 of :not(.ply-card--lead))))) { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16rem, (100% - var(--ply-space-6)) / 2)), 1fr)); }
   .ply-cards:where(:not(:has(> :nth-child(2 of :not(.ply-card--lead))))) { grid-template-columns: minmax(0, 1fr); }
-  .ply-card { display: grid; grid-template-rows: auto 1fr; gap: var(--ply-space-4); align-content: start; min-width: 0; }
+  .ply-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--ply-space-4); align-content: start; min-width: 0; }
   .ply-card__panel { position: relative; display: block; background: var(--ply-color-panel); aspect-ratio: 100 / 56; overflow: hidden; text-decoration: none; }
   .ply-card__panel :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .ply-card__panel :is(.ply-complex-wrap, .ply-complex) { height: 100%; }

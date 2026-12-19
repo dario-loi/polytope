@@ -134,6 +134,8 @@
     /* Fields set at 16px or more, so iOS does not zoom the page when one takes focus. */
     .ply-search__box .ply-search__input { font-size: max(16px, var(--ply-size-ui)); }
     .ply-search__dismiss { width: 2.75rem; height: 2.75rem; }
+    /* The box's border takes 2px each side of the field; the input reaches across it, so the tap target is 44px. */
+    .ply-search__box .ply-search__input { min-block-size: 2.75rem; margin-block: calc(-1 * var(--ply-border-control)); }
     .ply-topbar[data-ply-tabs="menu"] .ply-search--inline[data-expanded] .ply-search__box { block-size: 2.75rem; }
   }
   @media (forced-colors: active) {

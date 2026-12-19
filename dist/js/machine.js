@@ -46,7 +46,8 @@ class PlyMachine extends HTMLElement {
       this.setAttribute("aria-label", `${this._label} Press to run it again.`);
       this.addEventListener("click", () => this.run());
       this.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); this.run(); }
+        // A held key would restart the run on every repeat; one press drops one set.
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!e.repeat) this.run(); }
       });
       this.style.cursor = "pointer";
     } else {
@@ -78,6 +79,10 @@ class PlyMachine extends HTMLElement {
       // On paper a machine not yet seen, or still running, shows the settled curve.
       this._onPrint = () => { if (this._io || this.active?.length) { this._io?.disconnect(); this._io = null; this.settle(); } };
       addEventListener("beforeprint", this._onPrint);
+      // Safari reports printing through the print media query, not always through beforeprint.
+      this._pm = matchMedia("print");
+      this._onPm = () => { if (this._pm.matches) this._onPrint(); };
+      this._pm.addEventListener("change", this._onPm);
       this._io.observe(this);
       this._draw();
     }
@@ -91,6 +96,7 @@ class PlyMachine extends HTMLElement {
     this._mq?.removeEventListener("change", this._onTheme);
     this._rm?.removeEventListener("change", this._onMotion);
     if (this._onPrint) removeEventListener("beforeprint", this._onPrint);
+    this._pm?.removeEventListener("change", this._onPm);
   }
 
   // New parameters redraw a settled pile for them. No done event: the samples are
@@ -103,8 +109,9 @@ class PlyMachine extends HTMLElement {
     this._draw();
   }
 
-  get rows() { return Math.max(2, Math.min(16, parseInt(this.getAttribute("rows") || "8", 10))); }
-  get balls() { return Math.max(1, Math.min(400, parseInt(this.getAttribute("balls") || "30", 10))); }
+  // An attribute that is not a number gets the default, so the machine is never left empty.
+  get rows() { const v = parseInt(this.getAttribute("rows") || "8", 10); return Number.isFinite(v) ? Math.max(2, Math.min(16, v)) : 8; }
+  get balls() { const v = parseInt(this.getAttribute("balls") || "30", 10); return Number.isFinite(v) ? Math.max(1, Math.min(400, v)) : 30; }
   get p() { const v = parseFloat(this.getAttribute("p") ?? "0.5"); return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5; }
 
   _readColors() {
@@ -189,13 +196,14 @@ class PlyMachine extends HTMLElement {
     cancelAnimationFrame(this._raf);
     this._prepare();
     if (!animate || reduceMotion()) { this.settle(); return; }
-    const g = this._geometry();
     const flight = 0.075 * (this.rows + 1) + 0.35;
     const spacing = Math.min(0.085, Math.max(0.004, (budget - flight) / this.sim.paths.length));
     const start = performance.now();
     const total = this.sim.paths.length;
     let next = 0;
     const tick = (now) => {
+      // Measured every frame, so a resize or a rotation mid-run moves the balls with the board.
+      const g = this._geometry();
       const t = (now - start) / 1000;
       while (next < total && t >= next * spacing) this.active.push({ path: this.sim.paths[next], born: next++ * spacing });
       this.active = this.active.filter((b) => {

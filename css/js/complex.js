@@ -64,7 +64,7 @@ class PlyComplex extends HTMLElement {
       this.setAttribute("radius", input.value);
     });
     this.svg.addEventListener("pointermove", (e) => this._hover(e));
-    this.svg.addEventListener("pointerleave", () => { this._hi = -1; this._ring(); });
+    for (const t of ["pointerleave", "pointercancel"]) this.svg.addEventListener(t, () => { this._hi = -1; this._ring(); });
     if (this.getAttribute("autoplay") === "visible" && !reduceMotion()) {
       // Wait as bare points until the reader sees it, then grow. Paper, and reduced motion
       // switched on mid-growth, get the finished complex.
@@ -74,6 +74,10 @@ class PlyComplex extends HTMLElement {
       this._onMotion = () => { if (this._rm.matches) this._finish(); };
       this._rm.addEventListener("change", this._onMotion);
       addEventListener("beforeprint", this._finish);
+      // Safari reports printing through the print media query, not always through beforeprint.
+      this._pm = matchMedia("print");
+      this._onPm = () => { if (this._pm.matches) this._finish(); };
+      this._pm.addEventListener("change", this._onPm);
       if ("IntersectionObserver" in window) {
         this._io = new IntersectionObserver((entries) => {
           if (entries.some((e) => e.isIntersecting)) { this._io.disconnect(); this._runGrow(); }
@@ -93,6 +97,7 @@ class PlyComplex extends HTMLElement {
     this._stopGrow();
     this._rm?.removeEventListener("change", this._onMotion);
     if (this._finish) removeEventListener("beforeprint", this._finish);
+    this._pm?.removeEventListener("change", this._onPm);
   }
 
   // Grow the complex from bare points to its radius, easing out like anything that arrives.
@@ -255,7 +260,10 @@ class PlyComplex extends HTMLElement {
   }
 
   _hover(e) {
-    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(this.svg.getScreenCTM().inverse());
+    // Not laid out (hidden, or printing): there is no screen position to read.
+    const ctm = this.svg.getScreenCTM();
+    if (!ctm || !this.pts) return;
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
     let best = -1, bd = 6;
     this.pts.forEach(([x, y], i) => { const d = Math.hypot(x - pt.x, y - pt.y); if (d < bd) { bd = d; best = i; } });
     if (best !== this._hi) { this._hi = best; this._ring(); }

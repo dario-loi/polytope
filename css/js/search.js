@@ -95,7 +95,10 @@ function arrow() {
 
 class PlySearch extends HTMLElement {
   connectedCallback() {
-    if (this._ready) return;
+    if (this._ready) {
+      if (this._outside) document.addEventListener("pointerdown", this._outside);
+      return;
+    }
     this._ready = true;
     this.inline = this.getAttribute("variant") === "inline";
     this.trigger = this.querySelector("[data-ply-search-open]");
@@ -142,11 +145,12 @@ class PlySearch extends HTMLElement {
       });
       // A press on the panel's own padding or scrollbar keeps focus in the field.
       this.panel.addEventListener("mousedown", (e) => { if (!e.target.closest("a")) e.preventDefault(); });
-      document.addEventListener("pointerdown", (e) => {
+      this._outside = (e) => {
         if (this.field.contains(e.target)) return;
         if (this._open) this._closePanel();
         this.collapse();
-      });
+      };
+      document.addEventListener("pointerdown", this._outside);
       this.querySelector(".ply-search__dismiss")?.addEventListener("click", () => this.collapse(true));
       // Escape from a suggestion closes the panel and puts focus back in the field, so it is never lost.
       this.panel.addEventListener("keydown", (e) => {
@@ -164,6 +168,13 @@ class PlySearch extends HTMLElement {
       this.dialog.addEventListener("close", () => this._select(-1));
     }
     this._warm();
+  }
+
+  disconnectedCallback() {
+    // The page-wide listener and the inert marks outlive the element otherwise.
+    if (this._outside) document.removeEventListener("pointerdown", this._outside);
+    clearTimeout(this._settle);
+    this.collapse();
   }
 
   // The index starts loading before the first search, out of sight, so the first results come
@@ -280,12 +291,17 @@ class PlySearch extends HTMLElement {
   _load(quiet = false) {
     if (!this._pf) {
       const bundle = (this.getAttribute("bundle") || "/pagefind/").replace(/\/?$/, "/");
-      this._pf = import(/* @vite-ignore */ `${bundle}pagefind.js`)
+      // A request that never answers (a stalled connection) counts as a missing index after 10 s,
+      // so the loading line does not stay up for good.
+      const stalled = new Promise((_, reject) => setTimeout(() => reject(new Error("search index timed out")), 10000));
+      this._pf = Promise.race([import(/* @vite-ignore */ `${bundle}pagefind.js`), stalled])
         .then(async (pf) => {
           let ranking;
           try { ranking = JSON.parse(this.getAttribute("ranking") || "null") ?? undefined; } catch { ranking = undefined; }
-          await pf.options({ baseUrl: this.getAttribute("base-url") || "/", ...(ranking ? { ranking } : {}) });
-          await pf.init?.();
+          await Promise.race([
+            (async () => { await pf.options({ baseUrl: this.getAttribute("base-url") || "/", ...(ranking ? { ranking } : {}) }); await pf.init?.(); })(),
+            stalled,
+          ]);
           this._indexed = true;
           if (!this.input.value.trim()) this._status("");
           return pf;
@@ -351,9 +367,10 @@ class PlySearch extends HTMLElement {
     if (this.more) this.more.hidden = this._shown >= results.length;
     this._show(results.length > 0);
     const n = results.length;
+    const shown = q.length > 40 ? `${q.slice(0, 39)}...` : q;
     this.status.textContent = n
-      ? `${n} ${n === 1 ? "result" : "results"} for "${q}"`
-      : `Nothing matches "${q}". Try a shorter or broader word, or open a chapter.`;
+      ? `${n} ${n === 1 ? "result" : "results"} for "${shown}"`
+      : `Nothing matches "${shown}". Try a shorter or broader word, or open a chapter.`;
     this._report(n);
   }
 
@@ -406,6 +423,7 @@ class PlySearch extends HTMLElement {
     this._status(n ? "" : `Nothing matches "${shown}".`);
     this._show(n > 0);
     if (n) this._announce(`${n} ${n === 1 ? "result" : "results"} for ${shown}`);
+    else if (this.live) this.live.textContent = "";
     this._report(n);
   }
 
@@ -473,6 +491,8 @@ class PlySearch extends HTMLElement {
   }
 
   _key(e) {
+    // A key that belongs to an input method (choosing a candidate) is not a command.
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (this.inline) this._openPanel();
@@ -483,15 +503,17 @@ class PlySearch extends HTMLElement {
         // A result the arrows have chosen opens. With none chosen, Enter asks for the full list
         // of the query, as a search form does, and falls back to the best match where the bar
         // has no results page.
-        const chosen = opts[this._active];
+        // Options left over from an earlier query are not what the field now asks for.
+        const fresh = this._q === this.input.value.trim();
+        const chosen = fresh ? opts[this._active] : undefined;
         const all = this.getAttribute("results-href");
         const q = this.input.value.trim();
         if (chosen && !this.panel.hidden) { e.preventDefault(); this._go(chosen.querySelector("a").href, chosen); }
         else if (all && q) { e.preventDefault(); this._go(`${all}${all.includes("?") ? "&" : "?"}q=${encodeURIComponent(q)}`, { dataset: { url: all, kind: "all" } }); }
-        else if (opts[0] && !this.panel.hidden) { e.preventDefault(); this._go(opts[0].querySelector("a").href, opts[0]); }
+        else if (fresh && opts[0] && !this.panel.hidden) { e.preventDefault(); this._go(opts[0].querySelector("a").href, opts[0]); }
         return;
       }
-      const pick = opts[this._active] || opts[0];
+      const pick = this._q === this.input.value.trim() ? opts[this._active] || opts[0] : undefined;
       if (pick) { e.preventDefault(); this._go(pick.querySelector("a").href, pick); }
     } else if (e.key === "Escape") {
       if (this.inline) {

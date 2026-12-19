@@ -27,7 +27,9 @@ interface Props {
   stop?: boolean;
 }
 const { title, date, lede, minutes, meta = [], tags = [], level = 1, locale = "en-GB", stop = false } = Astro.props;
-const d = date === undefined ? undefined : date instanceof Date ? date : new Date(`${date}T00:00:00Z`);
+const parsed = date === undefined ? undefined : date instanceof Date ? date : new Date(`${date}T00:00:00Z`);
+// A date that does not parse is left off the meta line; it would otherwise stop the build.
+const d = parsed && !Number.isNaN(parsed.getTime()) ? parsed : undefined;
 const iso = d?.toISOString().slice(0, 10);
 const shown = d?.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const hasMeta = d !== undefined || minutes !== undefined || meta.length > 0;

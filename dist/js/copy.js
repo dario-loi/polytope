@@ -6,12 +6,21 @@ async function copyText(text) {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
+    // No Clipboard API, or it was refused (an insecure page, a blocked permission): copy through
+    // a hidden field, and give focus back to the button it was taken from.
+    const from = document.activeElement;
     const ta = Object.assign(document.createElement("textarea"), { value: text });
-    ta.style.cssText = "position:fixed;opacity:0";
+    ta.setAttribute("aria-hidden", "true");
+    ta.readOnly = true;
+    ta.style.cssText = "position:fixed;inset-block-start:0;inset-inline-start:0;opacity:0;pointer-events:none";
     document.body.append(ta);
-    ta.select();
-    const ok = document.execCommand("copy");
+    let ok = false;
+    try {
+      ta.select();
+      ok = document.execCommand("copy");
+    } catch {}
     ta.remove();
+    if (from instanceof HTMLElement) from.focus({ preventScroll: true });
     return ok;
   }
 }
@@ -33,6 +42,7 @@ function selectCode(pre) {
   const range = document.createRange();
   range.selectNodeContents(pre);
   const sel = getSelection();
+  if (!sel) return;
   sel.removeAllRanges();
   sel.addRange(range);
 }
@@ -43,7 +53,7 @@ document.addEventListener("click", async (e) => {
   const pre = btn.closest(".ply-code")?.querySelector("pre");
   if (!pre) return;
   btn.dataset.label ??= btn.textContent;
-  const ok = await copyText(pre.innerText.replace(/\n$/, ""));
+  const ok = await copyText((pre.innerText || pre.textContent || "").replace(/\n$/, ""));
   const key = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "Cmd" : "Ctrl";
   if (!ok) selectCode(pre);
   btn.textContent = ok ? "Copied" : `Press ${key}+C`;
