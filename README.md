@@ -4,7 +4,7 @@ Polytope is a design system for researchers who publish on the web: a personal a
 
 ![The Polytope docs site: a wood-type title on the left and a black panel on the right holding a complex of points, edges, and mustard triangles, with a radius slider below](docs/public/img/polytope-getting-started.png)
 
-Documentation and live examples: https://dario-loi.github.io/polytope/
+Documentation and live examples: https://darioloi.com/polytope/
 
 ## What it looks like
 
@@ -38,8 +38,8 @@ import "@dario-loi/polytope/css";
 A page without a build step can link the hosted files:
 
 ```html
-<link rel="stylesheet" href="https://dario-loi.github.io/polytope/kit/polytope.css">
-<script type="module" src="https://dario-loi.github.io/polytope/kit/js/all.js"></script>
+<link rel="stylesheet" href="https://darioloi.com/polytope/kit/polytope.css">
+<script type="module" src="https://darioloi.com/polytope/kit/js/all.js"></script>
 ```
 
 The Python theme is on PyPI:

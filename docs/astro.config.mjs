@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const site = process.env.DOCS_SITE ?? "https://dario-loi.github.io";
+const site = process.env.DOCS_SITE ?? "https://darioloi.com";
 const base = process.env.DOCS_BASE ?? "/polytope";
 
 // Serve the built kit at <site><base>/kit/ so any static page can link polytope.css directly.

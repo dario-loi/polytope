@@ -34,7 +34,7 @@ jobs:
       - run: npm run check:prose
       - run: npm run docs:build
         env:
-          DOCS_SITE: https://dario-loi.github.io
+          DOCS_SITE: https://darioloi.com
           DOCS_BASE: /polytope
       - run: npm run check:prose   # again, over the built HTML
       - uses: actions/upload-pages-artifact@v5
