@@ -5,7 +5,7 @@ import Note from "@dario-loi/polytope/astro/Note.astro";
 import ApiTable from "../../components/ApiTable.astro";
 import { u } from "../../data/nav";
 ---
-<Docs title="Search engines" status="experimental" lede="One component in the head tells search engines, Google Scholar, and link previews what each page is. A sitemap tells them which pages exist.">
+<Docs title="Search engines" headTitle="Search engines and link previews - Polytope" description="How the Seo component fills the head of a Polytope page so search engines, Google Scholar, and link previews can read it. Covers props and a sitemap." status="experimental" lede="One component in the head tells search engines, Google Scholar, and link previews what each page is. A sitemap tells them which pages exist.">
   <h2>Put Seo in the head</h2>
   <p><code>&lt;Seo&gt;</code> takes the place of your own <code>&lt;title&gt;</code>. Set <code>site</code> in <code>astro.config.mjs</code> first: the canonical link and the preview addresses must be absolute, and the component leaves them out without it.</p>
   <Code lang="astro" title="src/layouts/Page.astro" code={`---

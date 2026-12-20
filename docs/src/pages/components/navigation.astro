@@ -40,7 +40,7 @@ const pager = `<nav class="ply-pager" aria-label="Pages" style="margin-top:0">
   <a class="ply-pager__next" href="#" rel="next"><span>Next</span><strong>Motion</strong></a>
 </nav>`;
 ---
-<Docs title="Navigation" status="stable" lede="A black wall label marks the chapter you are in; a tomato point marks the page.">
+<Docs title="Navigation" headTitle="Navigation, top bar, search, and footer - Polytope" description="Polytope navigation parts: top bar, search, chapter tabs, sidebar, on-this-page list, breadcrumb, pager, section heads, dated list, and site footer." status="stable" lede="A black wall label marks the chapter you are in; a tomato point marks the page.">
   <h2>Top bar</h2>
   <p>The top bar of this site is the component: wordmark at left, chapter tabs, tools at right, a 3px rule underneath. Where the tabs do not fit, they first set closer and the inline search field narrows; where they still do not fit, they fold into a Menu button, and the field becomes an icon button that opens a native <code>&lt;details&gt;</code> panel. <code>js/topbar.js</code> measures the fit, so a site with three chapters keeps its tabs on a phone and one with nine folds them on a small laptop. Without the script the tabs fold below 72rem, and the menu still works.</p>
   <p>The script also closes the menu when it should get out of the way: <kbd>Esc</kbd> closes it and puts focus back on its button, and a press outside it, or focus moving on past it, closes it too.</p>

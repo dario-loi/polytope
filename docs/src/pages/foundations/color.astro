@@ -16,7 +16,7 @@ const rows = pairs.map(([fg, bg]) => {
   return { fg, bg, light: ratio(f.value, b.value), dark: ratio(f.dark ?? f.value, b.dark ?? b.value) };
 });
 ---
-<Docs title="Color" lede="A white gallery wall, black exhibit panels, and a few strong colors that each have one job.">
+<Docs title="Color" headTitle="Color roles and contrast - Polytope" description="The Polytope palette: a white gallery wall, black panels, and tomato, mustard, and teal with one job each. Covers contrast, the dark theme, and primitives." lede="A white gallery wall, black exhibit panels, and a few strong colors that each have one job.">
   <h2>Roles</h2>
   <p>Components use semantic tokens (<code>--ply-color-*</code>), never primitives. Each semantic token has a light and a dark value; the page switches by itself.</p>
   <Swatches names={["--ply-color-bg", "--ply-color-surface-sunken", "--ply-color-panel", "--ply-color-text", "--ply-color-text-muted", "--ply-color-rule-strong"]} />

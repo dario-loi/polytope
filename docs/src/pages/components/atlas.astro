@@ -8,7 +8,7 @@ import { stops } from "../../data/atlas-example";
 import { u } from "../../data/nav";
 const sample = stops.filter((s) => ["Edinburgh, United Kingdom", "Lisbon, Portugal", "Toronto, Canada"].includes(s.place));
 ---
-<Docs title="Atlas" status="experimental" lede="A globe of the places in a CV, beside the entries that happened there. As you read, the globe turns to each place.">
+<Docs title="Atlas" headTitle="Atlas globe for CVs and timelines - Polytope" description="The Atlas component sets a globe beside CV entries and turns it to each place as the reader scrolls. Covers its options, map data, and no-JavaScript view." status="experimental" lede="A globe of the places in a CV, beside the entries that happened there. As you read, the globe turns to each place.">
   <h2>Example</h2>
   <Atlas label="Example places">
     {sample.map((s) => (

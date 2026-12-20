@@ -5,12 +5,12 @@ import Base from "./Base.astro";
 import TopBar from "@dario-loi/polytope/astro/TopBar.astro";
 import ThemeToggle from "@dario-loi/polytope/astro/ThemeToggle.astro";
 import { u } from "../data/nav";
-interface Props { title: string; current: string; description?: string }
-const { title, current, description } = Astro.props;
+interface Props { title: string; current: string; headTitle?: string; description?: string }
+const { title, current, headTitle, description } = Astro.props;
 const pages: Record<string, string> = { Research: u("/patterns/homepage/"), Publications: u("/patterns/paper/"), Notes: u("/patterns/post/"), CV: u("/patterns/cv/") };
 const links = ["Research", "Publications", "Teaching", "Notes", "CV"].map((l) => ({ label: l, href: pages[l] ?? "#", current: l === current }));
 ---
-<Base title={title} headTitle={`${title} pattern - Polytope`} description={description} chrome={false}>
+<Base title={title} headTitle={headTitle ?? `${title} pattern - Polytope`} description={description} chrome={false}>
   <aside class="pt-banner" aria-label="About this example" data-surface="note" data-pagefind-body data-pagefind-meta={`title:${title}`}>
     <div class="pt-banner__inner" data-pagefind-meta="kind:Example">
       <span><b>Pattern: {title}.</b> Names, papers, and numbers on this page are example content.</span>
