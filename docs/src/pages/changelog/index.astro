@@ -10,6 +10,19 @@ import ReleaseModel from "../../components/exhibits/ReleaseModel.astro";
       <p class="ply-wall__label">0.9</p>
       <ul class="ply-wall__entries">
         <li class="ply-pub">
+          <p class="ply-pub__title">0.9.7, logos, accent text, and inline code</p>
+          <p class="ply-pub__venue">21 December 2026</p>
+          <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">
+            <ul>
+              <li>On a narrow layout, a <code>Sidenote</code> moves to just after the paragraph that holds it, so the sentence around its number reads unbroken. On a wide layout it returns to the margin. The script is <code>js/sidenote.js</code>, which <code>Sidenote</code> loads itself; without it a note stays where it was written.</li>
+              <li><code>&lt;Logo name="python" /&gt;</code> sets a brand logo in a line of text, one em tall, in the brand's colors. The set holds 72 logos from Devicon (MIT), 117 KB in all, and a page carries only the logos it uses. A single dark mark such as LaTeX or Rust follows the text color. An unknown name stops the build and lists close matches.</li>
+              <li><code>&lt;Accent&gt;</code> and the <code>.ply-accent</code> class color text in the accent text color. With the <code>accentMarks()</code> plugin, <code>==word==</code> in Markdown does the same, outside code.</li>
+              <li>With the <code>inlineCode()</code> plugin, inline code that ends in a language tag, such as <code>`std::vector&lt;float&gt;&#123;:cpp&#125;`</code>, is highlighted at build time. Its colors are four new tokens per theme that switch with light and dark, and Shiki is an optional peer dependency.</li>
+              <li>To update: <code>npm install @dario-loi/polytope@0.9.7</code>, <code>pip install -U polytope-theme</code>.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="ply-pub">
           <p class="ply-pub__title">0.9.6, landscape phones and paper</p>
           <p class="ply-pub__venue">18 December 2026</p>
           <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">
