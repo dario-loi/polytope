@@ -528,16 +528,16 @@ export const tokens = {
   "--ply-layout-measure": {
     "path": "layout.measure",
     "type": "dimension",
-    "value": "36rem",
-    "ref": "36rem",
-    "description": "Reading column: about 68 characters of body text at 17px. Set in rem so notes, code, and text in one column share an edge."
+    "value": "44rem",
+    "ref": "44rem",
+    "description": "Reading column: about 80 characters of body text at 17px. Set in rem so notes, code, and text in one column share an edge."
   },
   "--ply-layout-measure-wide": {
     "path": "layout.measure-wide",
     "type": "dimension",
-    "value": "38rem",
-    "ref": "38rem",
-    "description": "Reading column of article and docs pages from 100rem, where their text is 18px: still about 68 characters."
+    "value": "46rem",
+    "ref": "46rem",
+    "description": "Reading column of article and docs pages from 100rem, where their text is 18px: still about 80 characters."
   },
   "--ply-layout-margin": {
     "path": "layout.margin",

@@ -5,9 +5,11 @@
      moves each sidenote to just after the block that holds it (.ply-sidenote--below), so the
      sentence is not split; without the script a note stays where it was written. A main column that names itself
      ply-main, as the docs and article frames do, decides by its own width: room for the
-     36rem measure, the 2rem gap, and the 14rem margin. There the margin also widens with the
-     page, up to half again, so notes end at the page's end edge. Without one, the
-     margin opens at 90rem, 14rem wide. A section heading starts below anything still in the
+     44rem measure, the 2rem gap, and the 14rem margin: 60rem. There the margin also widens with
+     the page, up to half again, so notes end at the page's end edge. Without one, the margin
+     opens at 90rem, 14rem wide: the width at which the page stops growing (--ply-layout-max),
+     which holds the 60rem of measure, gap, and margin and the page's side padding of up to
+     4.5rem on each side with room to spare. A section heading starts below anything still in the
      margin, so a note never sits beside the next section. */
   .ply-sidenote-ref { font-size: 0.72em; font-weight: var(--ply-weight-bold); color: var(--ply-color-accent-text); vertical-align: super; line-height: 0; margin-inline-start: 0.08em; }
   .ply-sidenote { display: block; margin: var(--ply-space-3) 0; padding-inline-start: var(--ply-space-4); font-size: var(--ply-size-sm); line-height: var(--ply-leading-normal); color: var(--ply-color-text-muted); position: relative; }
@@ -20,11 +22,11 @@
     :is(.ply-sidenote, .ply-prose > .ply-margin) { --_side: var(--ply-layout-margin); float: inline-end; clear: inline-end; width: var(--_side); margin-block: 0.2rem var(--ply-space-3); margin-inline: 0 calc(-1 * (var(--_side) + var(--ply-space-6))); }
     .ply-prose > h2 { clear: inline-end; }
   }
-  @container ply-main (width >= 52rem) {
+  @container ply-main (width >= 60rem) {
     :is(.ply-sidenote, .ply-prose > .ply-margin) { --_side: clamp(var(--ply-layout-margin), 100cqi - var(--ply-layout-measure) - var(--ply-space-6), var(--ply-layout-margin) * 1.5); float: inline-end; clear: inline-end; width: var(--_side); margin-block: 0.2rem var(--ply-space-3); margin-inline: 0 calc(-1 * (var(--_side) + var(--ply-space-6))); }
     .ply-prose > h2 { clear: inline-end; }
   }
-  @container ply-main (width < 52rem) {
+  @container ply-main (width < 60rem) {
     .ply-sidenote { float: none; width: auto; margin: var(--ply-space-3) 0; }
     .ply-sidenote--below { margin-block: var(--ply-space-2) var(--ply-space-3); }
     .ply-prose > .ply-margin { float: none; width: auto; margin-block: var(--ply-space-5) 0; margin-inline: 0; }

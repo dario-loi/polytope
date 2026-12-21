@@ -198,8 +198,8 @@
     }
   },
   "layout": {
-    "measure": { "$type": "dimension", "$value": "36rem", "$description": "Reading column: about 68 characters of body text at 17px. Set in rem so notes, code, and text in one column share an edge." },
-    "measure-wide": { "$type": "dimension", "$value": "38rem", "$description": "Reading column of article and docs pages from 100rem, where their text is 18px: still about 68 characters." },
+    "measure": { "$type": "dimension", "$value": "44rem", "$description": "Reading column: about 80 characters of body text at 17px. Set in rem so notes, code, and text in one column share an edge." },
+    "measure-wide": { "$type": "dimension", "$value": "46rem", "$description": "Reading column of article and docs pages from 100rem, where their text is 18px: still about 80 characters." },
     "margin": { "$type": "dimension", "$value": "14rem", "$description": "The margin after the reading column, for sidenotes and margin figures: its narrowest width. It opens when the main column has room for the measure, a 2rem gap, and this, and widens with the page to half again." },
     "gutter": { "$type": "dimension", "$value": "clamp(1rem, 0.2rem + 4vw, 4.5rem)", "$description": "Page side margin: 16px on phones, 72px on wide screens." },
     "sidebar": { "$type": "dimension", "$value": "17.5rem", "$description": "Width of the chapter sidebar of a docs page, shown from 56rem. The on-this-page list sits in it, under the current page." },

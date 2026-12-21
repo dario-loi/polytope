@@ -59,7 +59,7 @@ const all = series.flatMap((s) => s.values).filter(usable);
 const domain: [number, number] = p.domain ?? [Math.min(0, ...all), niceMax(Math.max(...all, ...reference.map((r) => r.value).filter(Number.isFinite)))];
 const tickValues = p.ticks ?? makeTicks(domain[0], domain[1], 5);
 const FS = 14;
-const W = p.width ?? 576;
+const W = p.width ?? 704;
 const ends = series.map((s) => {
   const i = s.values.findLastIndex((v, k) => usable(v) && Number.isFinite(x[k]));
   return i < 0 ? null : { i, v: s.values[i] as number };

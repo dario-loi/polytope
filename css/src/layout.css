@@ -65,7 +65,7 @@
   }
 
   /* Article: a paper, a post, a page of notes. The on-this-page list hangs in a rail at the
-     page's start edge from 80rem. Below 60rem it is one column. A header set in a
+     page's start edge from 86rem, where it still leaves 60rem for the text and its margin. Below 60rem it is one column. A header set in a
      .ply-article--head of its own lines up with the text under it. */
   .ply-article { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: var(--ply-space-6) var(--ply-space-8); }
   .ply-article--head { padding-block: 0; }
@@ -79,7 +79,7 @@
     .ply-article { grid-template-columns: minmax(var(--_lead, 0px), 1fr) minmax(0, var(--ply-layout-measure)) minmax(calc(var(--ply-space-6) + var(--ply-layout-margin)), 1fr); }
     .ply-article__main { grid-column: 2 / -1; }
   }
-  @media (min-width: 80rem) {
+  @media (min-width: 86rem) {
     .ply-article { --_lead: calc(var(--ply-layout-toc) + var(--ply-space-7)); }
     .ply-article__rail { display: block; grid-column: 1; grid-row: 1; width: var(--ply-layout-toc); position: sticky; top: var(--ply-space-5); align-self: start; max-height: calc(100dvh - 2 * var(--ply-space-5)); overflow-y: auto; padding: var(--ply-space-1) var(--ply-space-2) var(--ply-space-1) 0; margin-block-start: calc(-1 * var(--ply-space-1)); }
     .ply-article__contents { display: none; }

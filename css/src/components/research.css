@@ -102,10 +102,10 @@
   .ply-paper-head > .ply-figure.ply-figure--column { max-width: var(--ply-layout-measure); }
   .ply-paper-head > .ply-figure figcaption { max-width: none; text-wrap: pretty; }
   /* With no key figure, the exhibit stacks under the header, then hangs in the margin column beside it
-     from 60rem. */
+     from 70rem, where the margin column is at least 16rem wide. */
   .ply-paper-head__exhibit { margin-bottom: var(--ply-space-6); max-width: 30rem; }
   .ply-paper-head__exhibit img { width: 100%; height: auto; }
-  @media (min-width: 60rem) {
+  @media (min-width: 70rem) {
     .ply-paper-head--exhibit { grid-template-columns: minmax(0, var(--ply-layout-measure)) minmax(0, 1fr); align-items: start; }
     .ply-paper-head--exhibit > .ply-paper { padding-bottom: var(--ply-space-6); }
     .ply-paper-head__exhibit { margin-block: var(--ply-space-6); }

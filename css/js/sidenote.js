@@ -13,7 +13,7 @@
 // number; the reference mark before it is not changed, and the note is read after the block, in
 // order, so nothing is read twice.
 //
-// "Narrow" is the same test the CSS makes: the nearest ply-main container is under 52rem wide,
+// "Narrow" is the same test the CSS makes: the nearest ply-main container is under 60rem wide,
 // or, with no such container, the window is under 90rem.
 
 const NOTE = ".ply-sidenote";
@@ -76,7 +76,7 @@ function start() {
   for (const c of groups.keys()) {
     if (c) {
       // Container queries measure the content box, and so does this.
-      new ResizeObserver(([entry]) => apply(c, entry.contentBoxSize[0].inlineSize < 52 * rem)).observe(c);
+      new ResizeObserver(([entry]) => apply(c, entry.contentBoxSize[0].inlineSize < 60 * rem)).observe(c);
     } else {
       // Media queries count rem as the browser's default size, 16px.
       const wide = matchMedia("(min-width: 90rem)");

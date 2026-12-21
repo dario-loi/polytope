@@ -622,7 +622,7 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "All running text in the 36rem reading column. From 100rem, docs and article text is 18px in a 38rem column."
+        "purpose": "All running text in the 44rem reading column. From 100rem, docs and article text is 18px in a 46rem column."
       },
       "ui": {
         "displayName": "UI",
@@ -716,18 +716,18 @@
     "layout": [
       {
         "name": "measure",
-        "value": "36rem",
+        "value": "44rem",
         "purpose": "Reading column; notes, code, and text share this edge."
       },
       {
         "name": "measure-wide",
-        "value": "38rem",
+        "value": "46rem",
         "purpose": "Docs and article reading column from 100rem, with 18px text."
       },
       {
         "name": "margin",
         "value": "14rem",
-        "purpose": "Narrowest margin after the text, for sidenotes and margin figures; opens when ply-main has 52rem and widens with the page to 21rem."
+        "purpose": "Narrowest margin after the text, for sidenotes and margin figures; opens when ply-main has 60rem and widens with the page to 21rem."
       },
       {
         "name": "gutter",
@@ -803,12 +803,12 @@
       {
         "name": "sidenotes",
         "value": "90rem",
-        "purpose": "Outside a ply-main column, sidenotes and margin blocks move to the margin. Inside one, they move whenever it has 52rem: the measure, a 2rem gap, the 14rem margin."
+        "purpose": "Outside a ply-main column, sidenotes and margin blocks move to the margin. Inside one, they move whenever it has 60rem: the measure, a 2rem gap, the 14rem margin."
       },
       {
         "name": "wide",
         "value": "100rem",
-        "purpose": "Docs and article text steps to 18px in a 38rem column."
+        "purpose": "Docs and article text steps to 18px in a 46rem column."
       },
       {
         "name": "touch",
@@ -872,7 +872,7 @@
       "refersTo": "note",
       "description": "Mustard note with black text and a ball mark, held to the reading measure.",
       "html": "<aside class=\"ds-note\"><span class=\"ds-note-mark\"></span><p><b>Note.</b> Load the stylesheet once, in your layout head. <a href=\"#\">Installation</a></p></aside>",
-      "css": ".ds-note { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 0.75rem; align-items: start; max-width: 36rem; padding: 1rem 1.5rem; background: #E9A81C; color: #141414; font-family: \"Libre Franklin\", \"Helvetica Neue\", Arial, sans-serif; font-size: 0.9375rem; line-height: 1.45; } .ds-note p { margin: 0; } .ds-note-mark { width: 0.875rem; height: 0.875rem; margin-top: 0.3rem; border-radius: 999px; background: #141414; } .ds-note a { color: #141414; font-weight: 600; text-decoration: underline 2px; text-underline-offset: 0.2em; } .ds-note a:hover { text-decoration-color: #D9412B; }"
+      "css": ".ds-note { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 0.75rem; align-items: start; max-width: 44rem; padding: 1rem 1.5rem; background: #E9A81C; color: #141414; font-family: \"Libre Franklin\", \"Helvetica Neue\", Arial, sans-serif; font-size: 0.9375rem; line-height: 1.45; } .ds-note p { margin: 0; } .ds-note-mark { width: 0.875rem; height: 0.875rem; margin-top: 0.3rem; border-radius: 999px; background: #141414; } .ds-note a { color: #141414; font-weight: 600; text-decoration: underline 2px; text-underline-offset: 0.2em; } .ds-note a:hover { text-decoration-color: #D9412B; }"
     },
     {
       "name": "Exhibit",
@@ -896,12 +896,12 @@
       "refersTo": "code-block",
       "description": "Code in a black panel at the reading measure; mustard comments read first.",
       "html": "<div class=\"ds-code\"><div class=\"ds-code-bar\"><span>sh</span><button class=\"ds-copy\">Copy</button></div><pre><span class=\"c\"># install from git</span>\n<span class=\"k\">npm</span> install <span class=\"s\">github:dario-loi/polytope</span></pre></div>",
-      "css": ".ds-code { max-width: 36rem; background: #141414; color: #F6F7F6; } .ds-code-bar { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.5rem 0.5rem 1.5rem; border-bottom: 1px solid #4A4A47; font-family: \"JetBrains Mono\", ui-monospace, Menlo, monospace; font-size: 0.8125rem; color: #B9BAB4; } .ds-copy { background: transparent; color: #F6F7F6; border: 1px solid #4A4A47; font-family: \"Libre Franklin\", Arial, sans-serif; font-size: 0.8125rem; font-weight: 600; padding: 0.3rem 0.6rem; cursor: pointer; } .ds-copy:hover { border-color: #F6F7F6; } .ds-copy:focus-visible { outline: 3px solid #F2B83A; outline-offset: 2px; } .ds-code pre { margin: 0; padding: 1rem 1.5rem; font-family: \"JetBrains Mono\", ui-monospace, Menlo, monospace; font-size: 0.875rem; line-height: 1.7; font-variant-ligatures: none; overflow-x: auto; } .ds-code .c { color: #F2B83A; } .ds-code .k { color: #F0654F; } .ds-code .s { color: #5CC2C7; }"
+      "css": ".ds-code { max-width: 44rem; background: #141414; color: #F6F7F6; } .ds-code-bar { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0.5rem 0.5rem 1.5rem; border-bottom: 1px solid #4A4A47; font-family: \"JetBrains Mono\", ui-monospace, Menlo, monospace; font-size: 0.8125rem; color: #B9BAB4; } .ds-copy { background: transparent; color: #F6F7F6; border: 1px solid #4A4A47; font-family: \"Libre Franklin\", Arial, sans-serif; font-size: 0.8125rem; font-weight: 600; padding: 0.3rem 0.6rem; cursor: pointer; } .ds-copy:hover { border-color: #F6F7F6; } .ds-copy:focus-visible { outline: 3px solid #F2B83A; outline-offset: 2px; } .ds-code pre { margin: 0; padding: 1rem 1.5rem; font-family: \"JetBrains Mono\", ui-monospace, Menlo, monospace; font-size: 0.875rem; line-height: 1.7; font-variant-ligatures: none; overflow-x: auto; } .ds-code .c { color: #F2B83A; } .ds-code .k { color: #F0654F; } .ds-code .s { color: #5CC2C7; }"
     }
   ],
   "narrative": {
     "northStar": "A World of Numbers",
-    "overview": "Polytope is set as a hands-on mathematics exhibition, after the 1961 exhibition by Charles and Ray Eames. The page is a white gallery. Content hangs on it in exhibit-black panels, regions are divided by heavy 3px rules, titles are cut in wood type, and every chapter opens with a working model the reader can run. The models are real: the emblem is a Vietoris-Rips complex whose radius the reader drags, and a Galton board drops balls live and settles into a bell curve.\n\nColor is scarce and each color has one job. Tomato marks the current location and the moving part. Mustard marks notes and always carries black text. Teal marks links and links are always underlined. Everything else is black, white, and gallery gray. Density is calm: a 36rem reading column, wide gutters, generous space between sections, with tables and code held to the same edge as the prose.\n\nCorners are square. The only round things are things that are round in the world: balls, points, radio buttons, status dots. Depth comes from black panels against white and from heavy rules; shadows appear only under layers that float above the page. Dark mode is the exhibition after hours: the ground goes near black and panels sit one step lighter than the ground.",
+    "overview": "Polytope is set as a hands-on mathematics exhibition, after the 1961 exhibition by Charles and Ray Eames. The page is a white gallery. Content hangs on it in exhibit-black panels, regions are divided by heavy 3px rules, titles are cut in wood type, and every chapter opens with a working model the reader can run. The models are real: the emblem is a Vietoris-Rips complex whose radius the reader drags, and a Galton board drops balls live and settles into a bell curve.\n\nColor is scarce and each color has one job. Tomato marks the current location and the moving part. Mustard marks notes and always carries black text. Teal marks links and links are always underlined. Everything else is black, white, and gallery gray. Density is calm: a 44rem reading column, wide gutters, generous space between sections, with tables and code held to the same edge as the prose.\n\nCorners are square. The only round things are things that are round in the world: balls, points, radio buttons, status dots. Depth comes from black panels against white and from heavy rules; shadows appear only under layers that float above the page. Dark mode is the exhibition after hours: the ground goes near black and panels sit one step lighter than the ground.",
     "keyCharacteristics": [
       "White gallery ground, exhibit-black panels, 3px black rules between regions.",
       "Ultra wood-type titles in sentence case ending in a tomato full stop.",
@@ -955,7 +955,7 @@
     ],
     "dos": [
       "Do open every chapter landing with a working model in a black panel, captioned underneath like a wall label.",
-      "Do keep text, tables, and code in one column on the same 36rem edge, with notes and margin figures beside it; never let a block straddle the edge between text and margin.",
+      "Do keep text, tables, and code in one column on the same 44rem edge, with notes and margin figures beside it; never let a block straddle the edge between text and margin.",
       "Do end mast titles in a tomato full stop and size them to the longest word.",
       "Do use ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`) for things that arrive and the gravity curve (`cubic-bezier(0.55, 0, 1, 0.45)`) for things that fall.",
       "Do give each page one signature moment of motion and show the end state under reduced motion.",
