@@ -3,6 +3,7 @@
 // Equation and M bring KaTeX's stylesheet themselves, on the pages that use them. Tex and
 // KatexAssets are for a page that keeps math in its data and cares about its first paint.
 export { default as Abstract } from "./Abstract.astro";
+export { default as Accent } from "./Accent.astro";
 export { default as AppShell } from "./AppShell.astro";
 export { default as Article } from "./Article.astro";
 export { default as Atlas } from "./Atlas.astro";
@@ -27,6 +28,7 @@ export { default as Exhibit } from "./Exhibit.astro";
 export { default as Figure } from "./Figure.astro";
 export { default as Icon } from "./Icon.astro";
 export { default as KatexAssets } from "./KatexAssets.astro";
+export { default as Logo } from "./Logo.astro";
 export { default as LegendKey } from "./LegendKey.astro";
 export { default as LinePlot } from "./LinePlot.astro";
 export { default as Loading } from "./Loading.astro";

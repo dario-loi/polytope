@@ -10,6 +10,9 @@
   .ply-num { font-variant-numeric: tabular-nums; }
   .ply-nowrap { white-space: nowrap; }
   .ply-stop { color: var(--ply-color-accent); }
+  /* Words in the accent, as text: tomato-600 on light, tomato-400 on dark, both at 4.5:1 or more.
+     Color alone does not carry meaning, so the words must also say it (or sit in strong). */
+  .ply-accent { color: var(--ply-color-accent-text); }
   /* A link or button of your own that stands alone grows to a 44px target under a finger,
      as Polytope's own controls do. */
   @media (pointer: coarse) { .ply-target { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; } }

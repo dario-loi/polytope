@@ -21,6 +21,7 @@ export const chapters: Chapter[] = [
     { label: "Space and layout", path: "/foundations/layout/" },
     { label: "Motion", path: "/foundations/motion/" },
     { label: "Icons", path: "/foundations/icons/" },
+    { label: "Logos", path: "/foundations/logos/" },
     { label: "Charts", path: "/foundations/charts/" },
   ] },
   { label: "Tokens", path: "/tokens/", pages: [{ label: "All tokens", path: "/tokens/" }] },

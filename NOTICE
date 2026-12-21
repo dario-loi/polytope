@@ -19,3 +19,9 @@ The Atlas (dist/js/atlas-*.js) bundles code and data under their own terms:
   are at the top of dist/js/atlas-geo.js.
 - Country outlines from Natural Earth (naturalearthdata.com), v5.1.1, United States point
   of view, simplified. Natural Earth is in the public domain.
+
+The Logo component draws the logo files in astro/logos/, a subset of the Devicon set
+(github.com/devicons/devicon), MIT License, Copyright (c) 2015 konpa and the Devicon
+contributors, optimized with SVGO (coordinates rounded, metadata removed). A page carries only the
+files it uses. The names and logos belong to their owners, identify the language, library, or tool
+only, and imply no endorsement; their trademark terms apply to each mark.

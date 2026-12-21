@@ -21,6 +21,7 @@
     "components/card.css",
     "components/footer.css",
     "components/form.css",
+    "components/logo.css",
     "components/machine.css",
     "components/nav.css",
     "components/note.css",
@@ -592,7 +593,8 @@
     "components/form.css",
     "components/nav.css",
     "components/research.css",
-    "components/writing.css"
+    "components/writing.css",
+    "utilities.css"
   ],
   "--ply-color-on-accent": [
     "components/button.css"

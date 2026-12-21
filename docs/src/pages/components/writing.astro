@@ -4,6 +4,7 @@ import Env from "@dario-loi/polytope/astro/Env.astro";
 import Sidenote from "@dario-loi/polytope/astro/Sidenote.astro";
 import M from "@dario-loi/polytope/astro/M.astro";
 import Code from "@dario-loi/polytope/astro/Code.astro";
+import Accent from "@dario-loi/polytope/astro/Accent.astro";
 import Stability from "@dario-loi/polytope/astro/Stability.astro";
 import Figure from "@dario-loi/polytope/astro/Figure.astro";
 import PostHeader from "@dario-loi/polytope/astro/PostHeader.astro";
@@ -91,6 +92,23 @@ import { u } from "../../data/nav";
   <h2>Emphasis</h2>
   <p>Inside <code>.ply-prose</code>, emphasis is set in type alone. <em>Italic</em> is the true italic face, one step heavier than the body so it reads as a change of voice. <strong>Bold</strong> stays bold, and <strong><em>both together</em></strong> are bold italic. Use italic for a term being introduced or a word the sentence stresses, and bold for what a reader must not miss.</p>
   <Code lang="html" code={`<p>A <em>sheaf</em> assigns data to open sets. <strong>Read this first.</strong></p>`} />
+
+  <h2 id="accent">Accent text</h2>
+  <p>A word can take the theme accent, <Accent>tomato</Accent>, in the shade that stays readable as text: tomato-600 on light, tomato-400 on dark. Color alone must not carry a meaning, so use it for emphasis the sentence also makes in words, or put the word in <code>strong</code> as well. A page that is mostly accent loses the point of it.</p>
+  <Code lang="astro" code={`<p>The bound is <Accent>tight</Accent> when the two sides meet.</p>
+<p>The bound is <span class="ply-accent">tight</span>.</p>   <!-- plain HTML -->`} />
+  <p>In Markdown and MDX, write the word between double equals signs: <code>The bound is ==tight== when the two sides meet.</code> A hast plugin turns it into the same span at build time. Register it where your site registers hast plugins. For Astro 7 with Satteri, one entry in <code>hastPlugins</code> covers both <code>.md</code> and <code>.mdx</code>, because the MDX integration reuses the Markdown processor's plugins:</p>
+  <Code lang="js" code={`import { satteri } from "@astrojs/markdown-satteri";
+import { accentMarks } from "@dario-loi/polytope/astro/accent-marks.mjs";
+
+export default defineConfig({
+  markdown: { processor: satteri({ hastPlugins: [accentMarks()] }) },
+});`} />
+  <ul>
+    <li>The marks must be inside one run of text. <code>==a *b* c==</code> does not match across the emphasis; wrap each part, or use <code>Accent</code>.</li>
+    <li>Text inside <code>code</code>, <code>pre</code>, <code>kbd</code>, <code>samp</code>, <code>script</code>, <code>style</code>, and math is never changed, so inline code shows <code>==</code> as written.</li>
+    <li>The text must not start or end with a space, and <code>====</code> stays as it is. To write two equals signs in running text, split them with a backslash: <code>\=\=</code>.</li>
+  </ul>
 
   <h2>Quotes</h2>
   <blockquote class="ply-quote">
