@@ -30,6 +30,10 @@
   --color-code-keyword: var(--ply-color-code-keyword);
   --color-code-string: var(--ply-color-code-string);
   --color-code-number: var(--ply-color-code-number);
+  --color-code-inline-comment: var(--ply-color-code-inline-comment);
+  --color-code-inline-keyword: var(--ply-color-code-inline-keyword);
+  --color-code-inline-string: var(--ply-color-code-inline-string);
+  --color-code-inline-number: var(--ply-color-code-inline-number);
   --color-white: var(--ply-white);
   --color-ink-50: var(--ply-ink-50);
   --color-ink-100: var(--ply-ink-100);

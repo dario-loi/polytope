@@ -132,6 +132,10 @@
   --ply-color-code-keyword: var(--ply-tomato-400);
   --ply-color-code-string: var(--ply-teal-300);
   --ply-color-code-number: var(--ply-cobalt-300);
+  --ply-color-code-inline-comment: var(--ply-mustard-700);
+  --ply-color-code-inline-keyword: var(--ply-tomato-600);
+  --ply-color-code-inline-string: var(--ply-teal-700);
+  --ply-color-code-inline-number: var(--ply-cobalt-600);
   --ply-viz-1: #D9412B;
   --ply-viz-2: #009B93;
   --ply-viz-3: #3A62C4;
@@ -173,6 +177,10 @@
     --ply-color-code-keyword: var(--ply-tomato-400);
     --ply-color-code-string: var(--ply-teal-300);
     --ply-color-code-number: var(--ply-cobalt-300);
+    --ply-color-code-inline-comment: var(--ply-mustard-400);
+    --ply-color-code-inline-keyword: var(--ply-tomato-400);
+    --ply-color-code-inline-string: var(--ply-teal-300);
+    --ply-color-code-inline-number: var(--ply-cobalt-300);
     --ply-viz-1: #E04B34;
     --ply-viz-2: #00A39A;
     --ply-viz-3: #5A7FDB;
@@ -215,6 +223,10 @@
     --ply-color-code-keyword: var(--ply-tomato-400);
     --ply-color-code-string: var(--ply-teal-300);
     --ply-color-code-number: var(--ply-cobalt-300);
+    --ply-color-code-inline-comment: var(--ply-mustard-400);
+    --ply-color-code-inline-keyword: var(--ply-tomato-400);
+    --ply-color-code-inline-string: var(--ply-teal-300);
+    --ply-color-code-inline-number: var(--ply-cobalt-300);
     --ply-viz-1: #E04B34;
     --ply-viz-2: #00A39A;
     --ply-viz-3: #5A7FDB;

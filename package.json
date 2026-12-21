@@ -61,10 +61,14 @@
     "check:package": "node scripts/check-package.mjs"
   },
   "peerDependencies": {
-    "astro": ">=5"
+    "astro": ">=5",
+    "shiki": "^4.4.3"
   },
   "peerDependenciesMeta": {
     "astro": {
+      "optional": true
+    },
+    "shiki": {
       "optional": true
     }
   },

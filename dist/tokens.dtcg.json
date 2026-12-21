@@ -74,7 +74,11 @@
         "code-comment": { "$type": "color", "$value": "{primitive.color.mustard.400}", "$description": "Code comments, in mustard light so explanations read first." },
         "code-keyword": { "$type": "color", "$value": "{primitive.color.tomato.400}", "$description": "Code keywords." },
         "code-string": { "$type": "color", "$value": "{primitive.color.teal.300}", "$description": "Code strings." },
-        "code-number": { "$type": "color", "$value": "{primitive.color.cobalt.300}", "$description": "Code numbers." }
+        "code-number": { "$type": "color", "$value": "{primitive.color.cobalt.300}", "$description": "Code numbers." },
+        "code-inline-comment": { "$type": "color", "$value": "{primitive.color.mustard.700}", "$description": "Comments and tags in highlighted inline code, which sits on the wall gray, not on a black panel." },
+        "code-inline-keyword": { "$type": "color", "$value": "{primitive.color.tomato.600}", "$description": "Keywords in highlighted inline code." },
+        "code-inline-string": { "$type": "color", "$value": "{primitive.color.teal.700}", "$description": "Strings in highlighted inline code." },
+        "code-inline-number": { "$type": "color", "$value": "{primitive.color.cobalt.600}", "$description": "Numbers and types in highlighted inline code." }
       }
     },
     "dark": {
@@ -106,7 +110,11 @@
         "code-comment": { "$type": "color", "$value": "{primitive.color.mustard.400}" },
         "code-keyword": { "$type": "color", "$value": "{primitive.color.tomato.400}" },
         "code-string": { "$type": "color", "$value": "{primitive.color.teal.300}" },
-        "code-number": { "$type": "color", "$value": "{primitive.color.cobalt.300}" }
+        "code-number": { "$type": "color", "$value": "{primitive.color.cobalt.300}" },
+        "code-inline-comment": { "$type": "color", "$value": "{primitive.color.mustard.400}" },
+        "code-inline-keyword": { "$type": "color", "$value": "{primitive.color.tomato.400}" },
+        "code-inline-string": { "$type": "color", "$value": "{primitive.color.teal.300}" },
+        "code-inline-number": { "$type": "color", "$value": "{primitive.color.cobalt.300}" }
       }
     }
   },

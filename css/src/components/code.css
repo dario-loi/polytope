@@ -27,5 +27,19 @@
   .ply-code .n, .ply-code .tok-number { color: var(--ply-color-code-number); }
   .ply-code mark { background: color-mix(in srgb, var(--ply-color-note) 30%, transparent); color: inherit; padding: 0; }
 
+  /* Inline code highlighted at build time (astro/inline-code.mjs). It keeps the inline code box from
+     base.css and only colors the tokens, from the page-ground set, which follows the page theme. */
+  .ply-code-inline {
+    --ply-code-foreground: currentColor;
+    --ply-code-keyword: var(--ply-color-code-inline-keyword);
+    --ply-code-string: var(--ply-color-code-inline-string);
+    --ply-code-number: var(--ply-color-code-inline-number);
+    --ply-code-type: var(--ply-color-code-inline-number);
+    --ply-code-comment: var(--ply-color-code-inline-comment);
+    --ply-code-tag: var(--ply-color-code-inline-comment);
+    --ply-code-function: currentColor;
+    --ply-code-punctuation: var(--ply-color-text-muted);
+  }
+
   .ply-kbd { display: inline-block; font-family: var(--ply-font-mono); font-size: 0.8em; line-height: 1.4; padding: 0 0.4em; border: 1.5px solid currentColor; border-bottom-width: 3px; }
 }

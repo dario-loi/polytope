@@ -602,6 +602,7 @@
   "--ply-color-text-muted": [
     "components/atlas.css",
     "components/card.css",
+    "components/code.css",
     "components/demo.css",
     "components/form.css",
     "components/machine.css",
@@ -700,6 +701,18 @@
     "components/code.css"
   ],
   "--ply-color-code-number": [
+    "components/code.css"
+  ],
+  "--ply-color-code-inline-keyword": [
+    "components/code.css"
+  ],
+  "--ply-color-code-inline-string": [
+    "components/code.css"
+  ],
+  "--ply-color-code-inline-number": [
+    "components/code.css"
+  ],
+  "--ply-color-code-inline-comment": [
     "components/code.css"
   ],
   "--ply-status-warning": [

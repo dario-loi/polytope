@@ -2,6 +2,8 @@
 // DOCS_SITE and DOCS_BASE set the deploy URL; the defaults suit a GitHub Pages project site.
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import { satteri } from "@astrojs/markdown-satteri";
+import { inlineCode } from "../astro/inline-code.mjs";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,6 +53,7 @@ export default defineConfig({
   base,
   trailingSlash: "ignore",
   integrations: [serveKit(), sitemap(), lowPriorityScripts()],
+  markdown: { processor: satteri({ hastPlugins: [inlineCode()] }) },
   // Each page carries its CSS, so nothing holds up the first paint but the page itself.
   build: { inlineStylesheets: "always" },
   // Pages are small and static, so the next one loads while the pointer rests on its link.
