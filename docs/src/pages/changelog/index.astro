@@ -10,6 +10,19 @@ import ReleaseModel from "../../components/exhibits/ReleaseModel.astro";
       <p class="ply-wall__label">0.9</p>
       <ul class="ply-wall__entries">
         <li class="ply-pub">
+          <p class="ply-pub__title">0.9.8, a wider reading column</p>
+          <p class="ply-pub__venue">21 December 2026</p>
+          <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">
+            <ul>
+              <li>The reading measure (<code>--ply-layout-measure</code>) is 44rem, about 80 characters a line, up from 36rem, so code blocks and figures in the text have room. <code>--ply-layout-measure-wide</code> is 46rem, up from 38rem. Everything set to the measure widens with it: prose, abstracts, captions, notes, tables, code, BibTeX, and the mast lede.</li>
+              <li>Sidenotes and margin figures sit in the margin once the main column is 60rem wide (44rem of text, a 2rem gap, and the 14rem margin). <code>js/sidenote.js</code> uses the same threshold.</li>
+              <li>An article opens its text and margin columns from 67rem and its on-this-page rail from 88rem, so both fit inside the page padding. A paper header with an exhibit sets them side by side from 70rem.</li>
+              <li><code>BarPlot</code> and <code>LinePlot</code> draw at 704 wide by default, and at 336 in the margin, so their labels keep their size on phones and grow in margin charts.</li>
+              <li>To update: <code>npm install @dario-loi/polytope@0.9.8</code>, <code>pip install -U polytope-theme</code>.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="ply-pub">
           <p class="ply-pub__title">0.9.7, logos, accent text, and inline code</p>
           <p class="ply-pub__venue">21 December 2026</p>
           <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">
