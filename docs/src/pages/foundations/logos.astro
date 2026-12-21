@@ -1,0 +1,44 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import Logo from "@dario-loi/polytope/astro/Logo.astro";
+import Code from "@dario-loi/polytope/astro/Code.astro";
+import ApiTable from "../../components/ApiTable.astro";
+// The catalog is the folder: every logo file is a name, and "-plain" files are variants.
+const files = Object.keys(import.meta.glob("../../../../astro/logos/*.svg")).map((p) => p.slice(p.lastIndexOf("/") + 1, -4));
+const names = [...new Set(files.map((f) => f.replace(/-plain$/, "")))].sort();
+---
+<Docs title="Logos" headTitle="Brand logos for languages and tools - Polytope" description="Small language and tool logos in their brand colors, sized to the text beside them, drawn from the Devicon catalog, with the accessibility rule and how dark pages are handled." lede="Language and tool logos that sit in a line of text like a letter, in the colors their projects chose.">
+  <h2>The set</h2>
+  <ul class="lg" role="list">
+    {names.map((n) => <li><Logo name={n} class="lg__big" /><code>{n}</code></li>)}
+  </ul>
+  <p>In a sentence, a logo goes before the word it names: <Logo name="python" />Python, <Logo name="pytorch" />PyTorch, <Logo name="cplusplus" />C++, <Logo name="latex" />LaTeX.</p>
+  <p>The set is {names.length} logos from <a href="https://devicon.dev">Devicon</a>, picked for research and systems work and kept small on purpose. The short names <code>cpp</code>, <code>js</code>, <code>ts</code>, <code>tex</code>, <code>sklearn</code>, <code>aws</code>, <code>gcp</code>, and <code>k8s</code> also work. Linux is Devicon's one-color penguin, which follows the text color.</p>
+
+  <h2>Use</h2>
+  <Code lang="astro" code={`<p><Logo name="python" />Python and <Logo name="cpp" />C++</p>   <!-- decorative: the word follows -->
+<Logo name="javascript" label="JavaScript" />                       <!-- stands alone: announced -->`} />
+  <ApiTable head={["Prop", "Effect", "Default"]} rows={[
+    ["name", "A name from the set above, or a short name"],
+    ["variant", "plain for the one-color version where the set has one (pandas, numpy). Without it the component takes the full-color file, then plain.", "original"],
+    ["label", "Makes the logo an image with this name. Leave it out when the word is beside it."],
+    ["class", "Extra classes on the svg"],
+  ]} />
+  <p>A logo is one em tall, so it scales with the text, and it sits a little below the baseline so its middle meets the middle of the letters. A mark drawn as text, such as LaTeX, is small at one em; give it a larger <code>font-size</code> on its parent or a size of your own through <code>class</code>. The logo is hidden from screen readers unless it has a <code>label</code>, because the name beside it already says what it is.</p>
+  <p>The component reads the one SVG file a logo needs while the site builds and puts it in the page. A page carries the logos it uses and nothing else: no icon font, no sprite of the whole set, and no script. Gradient and clip ids are prefixed for each copy, so the same logo twice on a page does not clash. A name outside the set stops the build and lists the closest names.</p>
+
+  <h2>Adding a logo</h2>
+  <p>Put an optimized SVG in <code>astro/logos/</code> and name the file for the logo: <code>name.svg</code> for the full-color mark, <code>name-plain.svg</code> for a one-color variant. Strip metadata, editor attributes, and comments, keep the <code>viewBox</code>, drop <code>width</code> and <code>height</code>, round coordinates to one decimal, and keep each file to a few kilobytes. The whole folder stays near 120 KB. Devicon's other logos are at <a href="https://devicon.dev">devicon.dev</a> under the MIT license, so credit stays in <code>NOTICE</code>.</p>
+
+  <h2>Colors on dark pages</h2>
+  <p>The marks keep the colors of their projects and Polytope never recolors them. Two cases follow the text color instead, because the mark itself is a single dark color: a mark with no fill of its own, such as <Logo name="latex" />LaTeX, and one drawn in a single near-black. They are black on a light page and white on a dark one. A hairline of the text color, faint in both themes, keeps yellow on white and navy on black from dissolving. A mark with dark parts of its own, such as pandas, stays dim on black; its <code>plain</code> variant is a single shape that follows the text color.</p>
+
+  <h2>Trademarks</h2>
+  <p>Names and logos belong to their owners. They identify a language, library, or tool and imply no endorsement. The artwork is Devicon's, under the MIT license, credited in <code>NOTICE</code>.</p>
+</Docs>
+<style>
+  .lg { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 0; max-width: none; border-top: var(--ply-border-control) solid var(--ply-color-rule-strong); }
+  .lg li { display: grid; justify-items: center; gap: var(--ply-space-2); padding: var(--ply-space-5) var(--ply-space-2); border-bottom: var(--ply-border-hair) solid var(--ply-color-rule); }
+  .lg code { background: none; font-size: var(--ply-size-xs); color: var(--ply-color-text-muted); }
+  .lg :global(.lg__big) { height: 2.5rem; width: 2.5rem; margin: 0; }
+</style>

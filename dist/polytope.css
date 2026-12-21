@@ -1062,6 +1062,16 @@
   .ply-stability--deprecated { text-decoration: line-through; color: var(--ply-color-text-muted); border-color: var(--ply-color-text-muted); }
 }
 
+/* ---- components/logo.css ---- */
+@layer ply.components {
+  /* A brand logo sits in a line of text like a letter: one em tall, a little below the baseline so
+     its middle meets the middle of the lowercase and capitals. The marks keep the brands' colors.
+     A hairline of the text color, faint in both themes, keeps the yellow marks on white and the
+     dark blue of C++ on black from dissolving into the page. */
+  .ply-logo { display: inline-block; height: 1em; vertical-align: -0.14em; flex: none; margin-inline-end: 0.3em; filter: drop-shadow(0 0 0.5px color-mix(in srgb, var(--ply-color-text) 60%, transparent)) drop-shadow(0 0 0.5px color-mix(in srgb, var(--ply-color-text) 40%, transparent)); }
+  @media print { .ply-logo { filter: none; } }
+}
+
 /* ---- components/machine.css ---- */
 @layer ply.components {
   /* The probability machine (a Galton board). Without JavaScript it shows the settled
@@ -1955,6 +1965,9 @@
   .ply-num { font-variant-numeric: tabular-nums; }
   .ply-nowrap { white-space: nowrap; }
   .ply-stop { color: var(--ply-color-accent); }
+  /* Words in the accent, as text: tomato-600 on light, tomato-400 on dark, both at 4.5:1 or more.
+     Color alone does not carry meaning, so the words must also say it (or sit in strong). */
+  .ply-accent { color: var(--ply-color-accent-text); }
   /* A link or button of your own that stands alone grows to a 44px target under a finger,
      as Polytope's own controls do. */
   @media (pointer: coarse) { .ply-target { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; } }

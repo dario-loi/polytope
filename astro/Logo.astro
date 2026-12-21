@@ -1,0 +1,20 @@
+---
+// Brand logos for languages, libraries, and tools, in the colors their projects chose, sized to
+// the text beside them. The artwork is a vendored subset of Devicon (MIT) in astro/logos/, one
+// optimized SVG per logo. The component reads only the file a page asks for and inlines it, so a
+// page carries the logos it uses and nothing else. docs/foundations/logos lists the names;
+// cpp, js, ts, and tex are accepted as short names. To add a logo, drop an optimized SVG in
+// astro/logos/. Icon.astro is the monochrome stroke set and does not take brand marks.
+import { pickFile, prepare } from "./logo-util.mjs";
+interface Props { name: string; variant?: string; label?: string; class?: string }
+const files = import.meta.glob("./logos/*.svg", { query: "?raw", import: "default" }) as Record<string, () => Promise<string>>;
+const stems = new Map(Object.entries(files).map(([path, load]) => [path.slice(path.lastIndexOf("/") + 1, -4), load]));
+const { name, variant, label, class: className } = Astro.props;
+const stem = pickFile(name, variant, new Set(stems.keys()));
+// A page can hold the same logo twice, and each copy's gradient and clip ids must not clash.
+const uid = ((globalThis as any).__plyLogoId = ((globalThis as any).__plyLogoId ?? 0) + 1);
+const logo = prepare(await stems.get(stem)!(), `ply-logo-${uid}-`);
+const [, , vw, vh] = logo.viewBox.split(/\s+/).map(Number);
+const width = `${+(vw / vh).toFixed(3)}em`;
+---
+<svg class:list={["ply-logo", `ply-logo--${stem}`, logo.mono && "ply-logo--mono", className]} viewBox={logo.viewBox} width={width} height="1em" fill={logo.mono ? "currentColor" : undefined} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"} focusable="false" set:html={logo.body} />
