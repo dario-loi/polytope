@@ -14,6 +14,9 @@
   @media (max-width: 40rem) { .ply-chart__hint { display: block; } }
   /* Charts keep a readable size on phones and scroll sideways; the data table holds the numbers. */
   .ply-chart__plot > svg { min-width: 32rem; }
+  /* A plot drawn by BarPlot or LinePlot keeps the same scale whatever its width (32rem for 576 units, so
+     0.889): its labels stay about 12px on a phone. */
+  .ply-chart__plot > svg.ply-plot-svg { min-width: calc(var(--w, 576px) * 0.8889); }
   .ply-chart svg { overflow: visible; font-family: var(--ply-font-text); font-size: var(--ply-size-xs); font-variant-numeric: tabular-nums; }
   .ply-chart .grid line, .ply-chart .ply-grid-line { stroke: var(--ply-color-rule); stroke-width: 1; }
   .ply-chart .axis path, .ply-chart .axis line, .ply-chart .ply-axis-line { stroke: var(--ply-color-text-muted); }

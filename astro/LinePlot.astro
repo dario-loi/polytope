@@ -44,6 +44,7 @@ interface Props {
   endValues?: boolean;
   /** Draw the slot markers. Default true. */
   markers?: boolean;
+  /** Width of the drawing in px at full size. Default 704, the reading measure; 336 in a chart with the class ply-chart--margin. */
   width?: number;
   /** Height of the plot area in px. */
   height?: number;
@@ -59,7 +60,7 @@ const all = series.flatMap((s) => s.values).filter(usable);
 const domain: [number, number] = p.domain ?? [Math.min(0, ...all), niceMax(Math.max(...all, ...reference.map((r) => r.value).filter(Number.isFinite)))];
 const tickValues = p.ticks ?? makeTicks(domain[0], domain[1], 5);
 const FS = 14;
-const W = p.width ?? 704;
+const W = p.width ?? ((p.class ?? "").includes("ply-chart--margin") ? 336 : 704);
 const ends = series.map((s) => {
   const i = s.values.findLastIndex((v, k) => usable(v) && Number.isFinite(x[k]));
   return i < 0 ? null : { i, v: s.values[i] as number };

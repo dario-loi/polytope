@@ -58,7 +58,7 @@ interface Props {
   valueLabel?: string;
   /** What the categories are, set under them. */
   categoryLabel?: string;
-  /** Width of the drawing in px at full size. */
+  /** Width of the drawing in px at full size. Default 704, the reading measure; 336 in a chart with the class ply-chart--margin. */
   width?: number;
   /** Height of the plot area in px (bars only). */
   height?: number;
@@ -94,7 +94,7 @@ const usedSlots = [...new Set(categories.flatMap((_, ci) => series.map((_, si) =
 const catLines = Math.max(1, ...categories.map((c) => parseLabel(c).length));
 const tickW = Math.max(0, ...tickValues.map((t) => textWidth(format(t), FS)));
 const valW = showValues ? Math.max(0, ...all.map((v) => textWidth(valueFormat(v), FS))) : 0;
-const W = p.width ?? 704;
+const W = p.width ?? ((p.class ?? "").includes("ply-chart--margin") ? 336 : 704);
 const gap = 28;
 
 // Margins: tick labels on the left (vertical) or category labels (horizontal); room above for

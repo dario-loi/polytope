@@ -69,7 +69,7 @@ const plot = `<div class="ply-plot" style="--ply-plot-max: 28rem">
     ["valueFormat", "Format of the values on the bars and in the table", "format"],
     ["valueLabel, categoryLabel", "What the value axis and the categories are"],
     ["values", "Write the value on each bar", "true"],
-    ["width, height", "Drawing width and plot height in px", "704, 220"],
+    ["width, height", "Drawing width and plot height in px (336 wide in a margin chart)", "704, 220"],
     ["alt", "The result, for a screen reader"],
     ["table", "Add the data table; a table slot replaces it", "true"],
   ]} />
@@ -124,9 +124,9 @@ const plot = `<div class="ply-plot" style="--ply-plot-max: 28rem">
   ]} head={["Part", "What it gives"]} />
   <PlotPartsExample />
   <Code lang="astro" code={`import { linear, styleOf, plotId } from "@dario-loi/polytope/astro";
-const id = plotId("fig"), x = linear([0, 1], [40, 560]);
+const id = plotId("fig"), x = linear([0, 1], [40, 688]);
 
-<svg class="ply-plot-svg" viewBox="0 0 576 300" role="img" aria-label="...">
+<svg class="ply-plot-svg" viewBox="0 0 704 300" role="img" aria-label="...">
   <PlotDefs id={id} slots={[3]} />
   <g style={\`--c: \${styleOf(3).color}\`}>
     <rect class="ply-plot__bar" ... />

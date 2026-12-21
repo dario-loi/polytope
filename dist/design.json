@@ -618,7 +618,7 @@
       },
       "lede": {
         "displayName": "Lede",
-        "purpose": "Paragraph under a mast title, capped at 36rem."
+        "purpose": "Paragraph under a mast title, capped at the 44rem measure."
       },
       "body": {
         "displayName": "Body",
@@ -742,7 +742,7 @@
       {
         "name": "toc",
         "value": "15rem",
-        "purpose": "Article on-this-page rail at the start edge, from 80rem."
+        "purpose": "Article on-this-page rail at the start edge, from 88rem."
       },
       {
         "name": "max",
@@ -787,7 +787,7 @@
       },
       {
         "name": "article",
-        "value": "60rem",
+        "value": "67rem",
         "purpose": "Article margin opens after the text, and the text moves toward the centre."
       },
       {
@@ -797,7 +797,7 @@
       },
       {
         "name": "toc",
-        "value": "80rem",
+        "value": "88rem",
         "purpose": "Article on-this-page rail appears at the start edge and the text is centred; below it the list sits in an On this page disclosure above the text."
       },
       {

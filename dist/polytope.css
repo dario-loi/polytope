@@ -400,7 +400,7 @@
   .ply-mast--compact { padding-block: var(--ply-space-7) var(--ply-space-6); }
   .ply-mast--compact .ply-mast__title { --ply-size-display: clamp(var(--ply-size-3xl), 1.4rem + 3.6vw, 4.5rem); }
   .ply-mast__stop { color: var(--ply-color-accent); }
-  .ply-mast__lede { font-size: var(--ply-size-lg); line-height: var(--ply-leading-normal); max-width: 36rem; margin-top: var(--ply-space-5); }
+  .ply-mast__lede { font-size: var(--ply-size-lg); line-height: var(--ply-leading-normal); max-width: var(--ply-layout-measure); margin-top: var(--ply-space-5); }
   /* A list page's lede runs as wide as a title line and balances, so a sentence a little longer than
      the measure never leaves one word on its own line. */
   .ply-mast__lede--wide { max-width: 52rem; text-wrap: balance; }
@@ -452,7 +452,12 @@
   }
 
   /* Article: a paper, a post, a page of notes. The on-this-page list hangs in a rail at the
-     page's start edge from 86rem, where it still leaves 60rem for the text and its margin. Below 60rem it is one column. A header set in a
+     page's start edge from 88rem. The grid opens from 67rem: it reserves the 44rem measure and a margin
+     track of 16rem (the 14rem margin and a 2rem gap), 60rem in all, and the page's side padding
+     (0.2rem + 4vw on each side) takes 0.08 of the width and 0.4rem, so the content box holds 60rem from a
+     viewport of 65.7rem; 67rem leaves a little over 1rem to spare. The rail adds an 18rem track (15rem and
+     3rem of space) that the margin does not borrow from, so it needs 78rem of content, from 85.3rem; 88rem
+     leaves 2.5rem to spare. Below 67rem the article is one column. A header set in a
      .ply-article--head of its own lines up with the text under it. */
   .ply-article { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: var(--ply-space-6) var(--ply-space-8); }
   .ply-article--head { padding-block: 0; }
@@ -462,11 +467,11 @@
   .ply-article__contents { margin-bottom: var(--ply-space-6); border-bottom: var(--ply-border-hair) solid var(--ply-color-rule); }
   .ply-article__contents > summary { font-size: var(--ply-size-ui); }
   .ply-article__contents .ply-toc { padding-block-end: var(--ply-space-3); font-size: var(--ply-size-ui); }
-  @media (min-width: 60rem) {
+  @media (min-width: 67rem) {
     .ply-article { grid-template-columns: minmax(var(--_lead, 0px), 1fr) minmax(0, var(--ply-layout-measure)) minmax(calc(var(--ply-space-6) + var(--ply-layout-margin)), 1fr); }
     .ply-article__main { grid-column: 2 / -1; }
   }
-  @media (min-width: 86rem) {
+  @media (min-width: 88rem) {
     .ply-article { --_lead: calc(var(--ply-layout-toc) + var(--ply-space-7)); }
     .ply-article__rail { display: block; grid-column: 1; grid-row: 1; width: var(--ply-layout-toc); position: sticky; top: var(--ply-space-5); align-self: start; max-height: calc(100dvh - 2 * var(--ply-space-5)); overflow-y: auto; padding: var(--ply-space-1) var(--ply-space-2) var(--ply-space-1) 0; margin-block-start: calc(-1 * var(--ply-space-1)); }
     .ply-article__contents { display: none; }
@@ -1922,6 +1927,9 @@
   @media (max-width: 40rem) { .ply-chart__hint { display: block; } }
   /* Charts keep a readable size on phones and scroll sideways; the data table holds the numbers. */
   .ply-chart__plot > svg { min-width: 32rem; }
+  /* A plot drawn by BarPlot or LinePlot keeps the same scale whatever its width (32rem for 576 units, so
+     0.889): its labels stay about 12px on a phone. */
+  .ply-chart__plot > svg.ply-plot-svg { min-width: calc(var(--w, 576px) * 0.8889); }
   .ply-chart svg { overflow: visible; font-family: var(--ply-font-text); font-size: var(--ply-size-xs); font-variant-numeric: tabular-nums; }
   .ply-chart .grid line, .ply-chart .ply-grid-line { stroke: var(--ply-color-rule); stroke-width: 1; }
   .ply-chart .axis path, .ply-chart .axis line, .ply-chart .ply-axis-line { stroke: var(--ply-color-text-muted); }
