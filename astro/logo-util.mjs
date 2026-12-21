@@ -58,7 +58,8 @@ export function prepare(svg, prefix) {
   if (!m) throw new Error("Logo: a file in astro/logos/ is not a plain SVG.");
   const viewBox = (m[1].match(/viewBox="([^"]+)"/) ?? [])[1] ?? "0 0 128 128";
   let body = m[2];
-  const fills = new Set([...body.matchAll(/\bfill="(#[0-9a-fA-F]{3,6}|[a-zA-Z]+)"/g)].map((x) => x[1].toLowerCase()).filter((f) => f !== "none"));
+  // A gradient fill (url(#...)) counts as a color, so a gradient mark is never recolored.
+  const fills = new Set([...body.matchAll(/\bfill="(#[0-9a-fA-F]{3,6}|url\([^)]+\)|[a-zA-Z]+)"/g)].map((x) => x[1].toLowerCase()).filter((f) => f !== "none"));
   const mono = fills.size === 0 || (fills.size === 1 && /^#/.test([...fills][0]) && luma([...fills][0]) < 60);
   if (mono) body = body.replace(/\bfill="#[0-9a-fA-F]{3,6}"/g, 'fill="currentColor"');
   if (/\bid="/.test(body)) {
