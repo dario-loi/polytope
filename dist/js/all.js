@@ -8,6 +8,7 @@ import "./controls.js";
 import "./cite.js";
 import "./search.js";
 import "./scroll.js";
+import "./sidenote.js";
 import "./topbar.js";
 import "./fold.js";
 import "./backtop.js";

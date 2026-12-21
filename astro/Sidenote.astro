@@ -1,7 +1,10 @@
 ---
-// A numbered note that sits in the right margin on wide screens and under the line on narrow ones.
+// A numbered note that sits in the right margin on wide screens. On narrow ones, js/sidenote.js
+// moves it to just after the block that holds it, so the sentence reads unbroken; without that
+// script it stays where it was written, as a block in the sentence.
 // Usage: <p>Text<Sidenote n={1}>The note.</Sidenote> continues.</p>
 interface Props { n: number | string }
 const { n } = Astro.props;
 ---
 <sup class="ply-sidenote-ref" id={`sn-ref-${n}`} data-pagefind-ignore>{n}</sup><small class="ply-sidenote" data-n={n} role="note"><slot /></small>
+<script>import "../dist/js/sidenote.js";</script>

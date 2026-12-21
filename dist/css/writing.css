@@ -2,7 +2,9 @@
 @layer ply.components {
   /* Sidenotes, and margin blocks (.ply-margin: a small figure, table, or code block placed
      before the paragraph it goes with), sit in the margin after the text when there is room
-     for it, and under their paragraph when there is not. A main column that names itself
+     for it. When there is not, a margin block stays above its paragraph, and js/sidenote.js
+     moves each sidenote to just after the block that holds it (.ply-sidenote--below), so the
+     sentence is not split; without the script a note stays where it was written. A main column that names itself
      ply-main, as the docs and article frames do, decides by its own width: room for the
      36rem measure, the 2rem gap, and the 14rem margin. There the margin also widens with the
      page, up to half again, so notes end at the page's end edge. Without one, the
@@ -12,6 +14,7 @@
   .ply-sidenote { display: block; margin: var(--ply-space-3) 0; padding-inline-start: var(--ply-space-4); font-size: var(--ply-size-sm); line-height: var(--ply-leading-normal); color: var(--ply-color-text-muted); position: relative; }
   /* The number is already read out from the reference mark just before the note. */
   .ply-sidenote::before { content: attr(data-n); content: attr(data-n) / ""; position: absolute; inset-inline-start: 0; font-weight: var(--ply-weight-bold); color: var(--ply-color-accent-text); }
+  .ply-sidenote--below { max-width: var(--ply-layout-measure); margin-block: var(--ply-space-2) var(--ply-space-3); }
   .ply-margin { max-width: var(--ply-layout-measure); }
   @media (min-width: 90rem) {
     .ply-has-sidenotes { position: relative; }
@@ -24,6 +27,7 @@
   }
   @container ply-main (width < 52rem) {
     .ply-sidenote { float: none; width: auto; margin: var(--ply-space-3) 0; }
+    .ply-sidenote--below { margin-block: var(--ply-space-2) var(--ply-space-3); }
     .ply-prose > .ply-margin { float: none; width: auto; margin-block: var(--ply-space-5) 0; margin-inline: 0; }
     .ply-prose > h2 { clear: none; }
   }

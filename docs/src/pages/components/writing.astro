@@ -61,8 +61,9 @@ import { u } from "../../data/nav";
   <p>Kinds: definition, theorem, lemma, proposition, corollary, remark, example, proof. Theorems and lemmas set their body in italics, as print does; definitions sit on the wall gray; proofs end with a tomato box.</p>
 
   <h2>Sidenotes</h2>
-  <p>A sidenote keeps a remark next to the sentence it belongs to.<Sidenote n={1}>When the page has room after the text, the note sits there, in the margin. On a narrow screen it drops below the line.</Sidenote> Use them for asides a curious reader wants and a hurried one can skip.</p>
+  <p>A sidenote keeps a remark next to the sentence it belongs to.<Sidenote n={1}>When the page has room after the text, the note sits there, in the margin. On a narrow screen it drops below the paragraph.</Sidenote> Use them for asides a curious reader wants and a hurried one can skip.</p>
   <Code lang="astro" code={`<p>A sentence.<Sidenote n={1}>The aside.</Sidenote> More text.</p>`} />
+  <p>On a narrow screen, <code>js/sidenote.js</code> (part of <code>js/all.js</code>, and loaded by <code>Sidenote</code>) moves each note to just after its block, so the sentence reads unbroken, and moves it back when the page widens. A note in a list, quote, or table comes after that whole block, and several notes from one block stay together in order. Without the script, a narrow page shows each note where it was written.</p>
 
   <h2>In the margin</h2>
   <Figure margin num={1}>
