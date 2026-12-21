@@ -3,6 +3,7 @@ import Docs from "../../layouts/Docs.astro";
 import Code from "@dario-loi/polytope/astro/Code.astro";
 import Stability from "@dario-loi/polytope/astro/Stability.astro";
 import ApiTable from "../../components/ApiTable.astro";
+import { Content as InlineExample } from "../../snippets/inline-code.md";
 ---
 <Docs title="Code" headTitle="Code panels and syntax highlighting - Polytope" description="How Polytope sets code: black exhibit panels with a highlighting theme, inline code and keyboard keys, and the Code component with its language and title props." status="stable" lede="Code sits in a black exhibit panel. Comments are mustard, so the explanation reads before the syntax.">
   <h2>Code panels</h2>
@@ -21,6 +22,19 @@ for epoch in range(200):
 
   <h2>Inline code and keys</h2>
   <p>Inline code like <code>torch.sparse.mm</code> sits on the wall gray. Keys look like this: <kbd>Ctrl</kbd> + <kbd>K</kbd>.</p>
+
+  <h2>Highlighted inline code</h2>
+  <p>In Markdown and MDX, inline code that ends in a language tag is highlighted at build time, the way rehype-pretty-code does it: <code>std::vector&lt;float&gt;&#123;:cpp&#125;</code> becomes C++ tokens, and the tag is removed. Inline code without a tag is unchanged.</p>
+  <div class="ply-prose"><InlineExample /></div>
+  <p>The code keeps the inline box, with the same padding, ground, and corners; only the token colors change. They are set for the page ground, not the black panel, and follow the light and dark themes. Shiki runs at build time and the page ships no script. A language Shiki does not bundle can be added with the <code>langs</code> option, and <code>aliases</code> maps extra tag names, such as <code>&#123; cu: "cpp" &#125;</code>. A tag Shiki does not know leaves the code as written and logs one warning.</p>
+  <p>Register the plugin in <code>astro.config.mjs</code>. It needs <code>shiki</code>, which Astro already installs.</p>
+  <Code lang="js" title="astro.config.mjs" code={`import { satteri } from "@astrojs/markdown-satteri";
+import { inlineCode } from "@dario-loi/polytope/astro/inline-code.mjs";
+
+export default defineConfig({
+  markdown: { processor: satteri({ hastPlugins: [inlineCode()] }) },
+});`} />
+  <p>The output is a <code>code</code> element with the class <code>ply-code-inline</code> and a <code>data-lang</code> attribute, so a site that styles inline code keeps working.</p>
 
   <h2>The highlighting theme</h2>
   <p>The panel colors are also a TextMate theme at <code>dist/code-theme.json</code>, for Shiki, Astro's Markdown, and VS Code. See <a href="../../getting-started/targets/">Other targets</a>.</p>

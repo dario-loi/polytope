@@ -29,7 +29,11 @@ COLORS = {
         "code_comment": "#F2B83A",
         "code_keyword": "#F0654F",
         "code_string": "#5CC2C7",
-        "code_number": "#95AEE3"
+        "code_number": "#95AEE3",
+        "code_inline_comment": "#7A5300",
+        "code_inline_keyword": "#B8321F",
+        "code_inline_string": "#0F6E73",
+        "code_inline_number": "#2B4A99"
     },
     "dark": {
         "bg": "#161615",
@@ -59,7 +63,11 @@ COLORS = {
         "code_comment": "#F2B83A",
         "code_keyword": "#F0654F",
         "code_string": "#5CC2C7",
-        "code_number": "#95AEE3"
+        "code_number": "#95AEE3",
+        "code_inline_comment": "#F2B83A",
+        "code_inline_keyword": "#F0654F",
+        "code_inline_string": "#5CC2C7",
+        "code_inline_number": "#95AEE3"
     }
 }
 

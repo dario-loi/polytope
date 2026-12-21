@@ -1,0 +1,1 @@
+A buffer of `std::vector<float>{:cpp}` copies on assignment, while `y = x.to("cuda") # moves{:python}` moves it. Shaders start with `#version 330 core{:glsl}`, loops read `for i in range(8){:python}`, and a formula reads `\mathcal{L} = \sum_i \ell_i{:latex}`. A tag the build does not know, like `plain text{:nope}`, stays as written.

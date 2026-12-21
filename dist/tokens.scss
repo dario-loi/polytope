@@ -110,6 +110,10 @@ $ply-color-code-comment: #F2B83A;
 $ply-color-code-keyword: #F0654F;
 $ply-color-code-string: #5CC2C7;
 $ply-color-code-number: #95AEE3;
+$ply-color-code-inline-comment: #7A5300;
+$ply-color-code-inline-keyword: #B8321F;
+$ply-color-code-inline-string: #0F6E73;
+$ply-color-code-inline-number: #2B4A99;
 $ply-theme-dark: (
   "-bg": #161615,
   "-surface-sunken": #1C1C1A,
@@ -139,6 +143,10 @@ $ply-theme-dark: (
   "-code-keyword": #F0654F,
   "-code-string": #5CC2C7,
   "-code-number": #95AEE3,
+  "-code-inline-comment": #F2B83A,
+  "-code-inline-keyword": #F0654F,
+  "-code-inline-string": #5CC2C7,
+  "-code-inline-number": #95AEE3,
 );
 $ply-viz-light: (#D9412B, #009B93, #3A62C4, #4C8C2B, #2E8FD0, #C28A0A, #9A3E96, #E06C91);
 $ply-viz-dark: (#E04B34, #00A39A, #5A7FDB, #5A9A35, #2E8FD0, #B98200, #9A52C8, #D9658B);
