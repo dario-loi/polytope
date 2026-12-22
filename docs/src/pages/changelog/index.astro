@@ -10,6 +10,17 @@ import ReleaseModel from "../../components/exhibits/ReleaseModel.astro";
       <p class="ply-wall__label">0.9</p>
       <ul class="ply-wall__entries">
         <li class="ply-pub">
+          <p class="ply-pub__title">0.9.11, pages as Markdown</p>
+          <p class="ply-pub__venue">21 December 2026</p>
+          <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">
+            <ul>
+              <li><code>astro/page-markdown.mjs</code>, an Astro integration that writes an <code>index.md</code> next to every built page, converted from its <code>&lt;main&gt;</code>, for agents that ask for <code>text/markdown</code>. A page's own <code>index.md</code> is kept; <code>data-ply-no-md</code> leaves an element out. It needs <code>node-html-markdown</code> and <code>node-html-parser</code>, both optional peer dependencies. See <a href="../getting-started/astro/#markdown">Pages as Markdown for agents</a>.</li>
+              <li>These docs ship as Markdown too: every page has an <code>index.md</code> at its address.</li>
+              <li>To update: <code>npm install @dario-loi/polytope@0.9.11</code>, <code>pip install -U polytope-theme</code>.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="ply-pub">
           <p class="ply-pub__title">0.9.10, a clean Ultra</p>
           <p class="ply-pub__venue">21 December 2026</p>
           <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">

@@ -1,6 +1,6 @@
 {
   "name": "@dario-loi/polytope",
-  "version": "0.9.10",
+  "version": "0.9.11",
   "description": "Polytope: tokens, CSS components, and Astro components for academic sites, paper pages, and research demos.",
   "type": "module",
   "license": "Apache-2.0",
@@ -62,9 +62,17 @@
   },
   "peerDependencies": {
     "astro": ">=5",
+    "node-html-markdown": "^2.0.0",
+    "node-html-parser": ">=6",
     "shiki": "^4.4.3"
   },
   "peerDependenciesMeta": {
+    "node-html-markdown": {
+      "optional": true
+    },
+    "node-html-parser": {
+      "optional": true
+    },
     "astro": {
       "optional": true
     },

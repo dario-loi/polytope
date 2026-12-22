@@ -4,6 +4,7 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { satteri } from "@astrojs/markdown-satteri";
 import { inlineCode } from "../astro/inline-code.mjs";
+import { pageMarkdown } from "../astro/page-markdown.mjs";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,7 +53,8 @@ export default defineConfig({
   site,
   base,
   trailingSlash: "ignore",
-  integrations: [serveKit(), sitemap(), lowPriorityScripts()],
+  // pageMarkdown writes index.md beside every page, for agents that ask for text/markdown.
+  integrations: [serveKit(), sitemap(), lowPriorityScripts(), pageMarkdown({ skip: ["/kit/", "/pagefind/"], drop: ".docs-chapter" })],
   markdown: { processor: satteri({ hastPlugins: [inlineCode()] }) },
   // Each page carries its CSS, so nothing holds up the first paint but the page itself.
   build: { inlineStylesheets: "always" },

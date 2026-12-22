@@ -53,6 +53,15 @@ import { Button, Note, Equation, Machine } from "@dario-loi/polytope/astro";
 });`} />
   <Note kind="soft">The components are thin: each one prints the classes from the CSS core. Anything a component does, you can also do with plain HTML and the same classes. <a href={u("/components/")}>Components</a> shows both for every part.</Note>
 
+  <h2 id="markdown">Pages as Markdown for agents</h2>
+  <p>The <code>pageMarkdown</code> integration writes an <code>index.md</code> next to every built page, converted from its <code>&lt;main&gt;</code>, so agents and language-model tools can read the site as Markdown. Scripts, drawings, buttons, forms, navigation, and hidden parts are left out, and links become absolute. An <code>index.md</code> the site already writes for a page is kept, and anything marked <code>data-ply-no-md</code> stays out. It needs <code>node-html-markdown</code> and <code>node-html-parser</code>.</p>
+  <Code lang="js" title="astro.config.mjs" code={`import { pageMarkdown } from "@dario-loi/polytope/astro/page-markdown.mjs";
+
+export default defineConfig({
+  integrations: [pageMarkdown({ skip: ["/pagefind/"], index: "/llms.txt" })],
+});`} />
+  <p>To answer a request for <code>text/markdown</code> at the page address itself, rewrite <code>&lt;page&gt;/</code> to <code>&lt;page&gt;/index.md</code> when the <code>Accept</code> header contains <code>text/markdown</code>. On Cloudflare, a free URL Rewrite Rule does it, with the filter <code>any(http.request.headers["accept"][*] contains "text/markdown") and ends_with(http.request.uri.path, "/")</code> and the dynamic path <code>concat(http.request.uri.path, "index.md")</code>.</p>
+
   <h2>Deploying for free</h2>
   <p>Build with <code>astro build</code> and publish <code>dist/</code> to GitHub Pages or Cloudflare Pages. For a GitHub Pages project site, set <code>site</code> and <code>base</code>:</p>
   <Code lang="js" code={`export default defineConfig({
