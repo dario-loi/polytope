@@ -16,7 +16,7 @@ const { title } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <script is:inline>try{var t=localStorage.getItem("ply-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+    <script is:inline data-cfasync="false">try{var t=localStorage.getItem("ply-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   </head>
   <body>
     <TopBar brand="John Doe" links={[{ label: "Research", href: "/research/" }]}>
@@ -25,7 +25,7 @@ const { title } = Astro.props;
     <slot />
   </body>
 </html>`} />
-  <p>The inline script applies a saved theme before the first paint, so dark mode does not flash white.</p>
+  <p>The inline script applies a saved theme before the first paint, so dark mode does not flash white. <code>data-cfasync="false"</code> keeps Cloudflare Rocket Loader from deferring it; other hosts ignore the attribute.</p>
 
   <h2>Use components</h2>
   <Code lang="astro" code={`---

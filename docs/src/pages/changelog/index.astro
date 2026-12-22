@@ -10,6 +10,16 @@ import ReleaseModel from "../../components/exhibits/ReleaseModel.astro";
       <p class="ply-wall__label">0.9</p>
       <ul class="ply-wall__entries">
         <li class="ply-pub">
+          <p class="ply-pub__title">0.9.9, the theme script and Rocket Loader</p>
+          <p class="ply-pub__venue">21 December 2026</p>
+          <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">
+            <ul>
+              <li>The inline theme script in the setup guide and in <code>js/theme.js</code> carries <code>data-cfasync="false"</code>. Cloudflare Rocket Loader otherwise defers it past the first paint, so a page opened in a saved theme that differs from the system one flashed the other theme first. Other hosts ignore the attribute. Sites that copied the snippet should add the attribute to their own copy.</li>
+              <li>To update: <code>npm install @dario-loi/polytope@0.9.9</code>, <code>pip install -U polytope-theme</code>.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="ply-pub">
           <p class="ply-pub__title">0.9.8, a wider reading column</p>
           <p class="ply-pub__venue">21 December 2026</p>
           <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">

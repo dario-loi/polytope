@@ -62,7 +62,7 @@ const schema = home ? [
     />
     <link rel="icon" href={u("/favicon.svg")} type="image/svg+xml" />
     <slot name="head" />
-    <script is:inline>try{var t=localStorage.getItem("ply-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+    <script is:inline data-cfasync="false">try{var t=localStorage.getItem("ply-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   </head>
   <body>
     <a class="ply-skip" href="#main">Skip to content</a>

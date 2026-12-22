@@ -2,8 +2,9 @@
 // the choice in localStorage ("ply-theme": "light" or "dark", no identifier), so the next page
 // opens in it. Mention that in a privacy notice. A toggle with data-ply-persist="false" keeps
 // the choice for this page only and clears a stored one.
-// Put this inline in <head> before the stylesheet to avoid a flash on load:
-// <script>try{var t=localStorage.getItem("ply-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+// Put this inline in <head> before the stylesheet to avoid a flash on load. data-cfasync="false"
+// keeps Cloudflare Rocket Loader from deferring it past the first paint; other hosts ignore it:
+// <script data-cfasync="false">try{var t=localStorage.getItem("ply-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 const KEY = "ply-theme";
 const root = document.documentElement;
 

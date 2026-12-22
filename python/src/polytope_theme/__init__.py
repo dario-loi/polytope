@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from ._tokens import CATEGORICAL, COLORS, DIVERGING, FONTS, SEQUENTIAL, STATUS, SURFACE
 
-__version__ = "0.9.8"
+__version__ = "0.9.9"
 
 __all__ = [
     "CATEGORICAL",
