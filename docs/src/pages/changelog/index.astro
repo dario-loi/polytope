@@ -10,6 +10,16 @@ import ReleaseModel from "../../components/exhibits/ReleaseModel.astro";
       <p class="ply-wall__label">0.9</p>
       <ul class="ply-wall__entries">
         <li class="ply-pub">
+          <p class="ply-pub__title">0.9.10, a clean Ultra</p>
+          <p class="ply-pub__venue">21 December 2026</p>
+          <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">
+            <ul>
+              <li>Ultra ships with corrected glyph bounding boxes. Upstream recorded them 2 units too narrow for e, &aelig;, &oelig;, and the accented e&rsquo;s, so Firefox fixed them on every load and logged &ldquo;Glyph bbox was incorrect&rdquo; in the console. Outlines, metrics, and kerning are unchanged. <code>scripts/fix-ultra.py</code> rebuilds the file after an upstream update.</li>
+              <li>To update: <code>npm install @dario-loi/polytope@0.9.10</code>, <code>pip install -U polytope-theme</code>.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="ply-pub">
           <p class="ply-pub__title">0.9.9, the theme script and Rocket Loader</p>
           <p class="ply-pub__venue">21 December 2026</p>
           <div class="ply-prose ply-small" style="margin-top: var(--ply-space-2)">

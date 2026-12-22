@@ -249,7 +249,9 @@ copyFileSync(join(root, "tokens/tokens.json"), join(dist, "tokens.dtcg.json"));
 // ---------------------------------------------------------------- fonts
 
 const fonts = [
-  ["@fontsource/ultra/files/ultra-latin-400-normal.woff2", "ultra-latin-400.woff2"],
+  // Ultra ships from fonts/, a copy of @fontsource/ultra with corrected glyph bounding boxes
+  // (scripts/fix-ultra.py), so Firefox's sanitizer has nothing to fix or log.
+  ["../fonts/ultra-latin-400.woff2", "ultra-latin-400.woff2"],
   ["@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2", "libre-franklin-latin-wght.woff2"],
   ["@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-italic.woff2", "libre-franklin-latin-wght-italic.woff2"],
   ["@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2", "jetbrains-mono-latin-wght.woff2"],
